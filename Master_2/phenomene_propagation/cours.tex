@@ -1520,6 +1520,18 @@
 	\]
 	Pareillement :\\ $\diff\varphi t(t,x) = -\diff\varphi x(t,x) + \mathcal O(\delta t+\delta x)$ $ \implies$ $\dfrac{\partial^2\varphi}{\partial t^2}(t,x) = \dfrac{\partial^2 \varphi}{\partial x^2} + \mathcal{O}(\delta t+\delta x)$
 	
+	D'où : $\diff \varphi t + \diff \varphi x + \dfrac{\delta t}2\dfrac{\partial^2 \varphi}{\partial x^2} - \dfrac{\delta x}2\dfrac{\partial^2 \varphi}{\partial x^2} = \mathcal O(\delta t^2 + \delta x^2 + \delta t\, \delta x)$ soit :
+	\begin{equation}
+		\diff \varphi t + \diff \varphi x + \dfrac{\delta t-\delta x}2\dfrac{\partial^2 \varphi}{\partial x^2} = \mathcal O(\delta t^2 + \delta t \, \delta x + \delta x^2)
+	\end{equation}
+	Ainsi $\varphi$ satisfait une EDP de type transport plus un terme de chaleur pourcu que $\delta x \geq \delta t$ (CFL). On retrouve la réalité numérique
+	
+	\begin{figure}[h!]
+		\centering
+		\includegraphics[scale=.8]{im22.png}
+		\caption{Visualitation du phénomène de diffusion (dû au terme de chaleur).}
+	\end{figure}
+	
 	\section{TD}
 	
 	\begin{exo}$ $
