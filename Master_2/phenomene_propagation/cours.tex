@@ -8,6 +8,10 @@
 \usepackage{subcaption}
 \graphicspath{{images}}
 
+
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
+		\node[shape=circle,draw,inner sep=2pt] (char) {#1};}}
+
 \newcommand\diff[2]{\dfrac{\partial #1}{\partial #2}}
 
 \newcommand\deriv[2]{\dfrac{\mathrm{d}#1}{\mathrm{d#2}}}
@@ -1417,6 +1421,105 @@
 		On peut aussi écrire la condition CFL $\dfrac{\delta x}{\delta t} \geq 1$ (plus généralement $\dfrac{\delta x}{\delta t} \geq a(t,x)$).
 	\end{enumerate}
 	
+	\Large{\textbf{\underline{\circled1 Analyse du schéma Upwind}}}\\
+	\[
+		\frac{f_j^{n+1} - f_j^n}{\delta t} + \frac{f_j^n - f_{j-1}}{\delta x} = 0
+	\]
+	
+	Que peut on dire ?
+	\begin{equation}
+		f_j^{n+1} = \left(1-\frac{\delta t}{\delta x}\right)f_j^n + \frac{\delta t}{\delta x} f_{j-1}^n.
+	\end{equation}
+	ou : 
+	\begin{equation}
+		F^{n+1} = \left(1-\frac{\delta t}{\delta x}\right) F^n + \frac{\delta t}{\delta x} \tilde F^n,
+	\end{equation}
+	où $ F^n= \begin{bmatrix}
+		\vdots\\
+		f^n_{-1}\\
+		f^n_{1}\\
+		\vdots\\
+		f^n_j\\
+		\vdots
+	\end{bmatrix} = (f^n_j)_{j \in \mathbb{Z}}$ et $ \tilde F^n= (f^n_{j-1})_{j \in \mathbb{Z}}$.
+	
+	Autrement dit $F^{n+1}$ est combinaison linéaire convexe de $F^n$ et de $\tilde F^n$, sous réserve de la condition CFL :
+	\begin{equation}
+		\frac{\delta t}{\delta x} \leq 1
+	\end{equation}
+	Donc, par convexité, on a par exemple :
+	\[
+		\begin{aligned}
+			\norme{F^{n+1}}_{l^p} & \leq \left(1-\frac{\delta t}{\delta x}\right)\norme{F^{n}}_{l^p} + \frac{\delta t}{\delta x}\norme{\tilde F^n}_{l^p},\\
+			&= \left(1-\frac{\delta t}{\delta x}\right)|\norme{F^n}_{l^p} + \frac{\delta t}{\delta x}\norme{F^n}_{l^p},\\
+			&= \norme{F^n}_{l^p}.
+		\end{aligned}
+	\]
+	Soit : \fbox{$\norme{F^{n+1}}_ {l^p} \leq \norme{F^n}_ {l^p}$}. On a STABILITE, EN NORME $l^p$, SOUS CONDITION CFL : \fbox{$\dfrac{\delta x}{\delta t} \geq 1$}. Mathématiquement, cette stabilité correspond au fait que :
+	\[
+		\left(\int\abs{f(t,x)}^p \dx\right)^{1/p} = \left(\int \abs{f^0(x)}\dx\right)^{1/p}.
+	\]
+	A l'instant $_n$, cela donne :
+	\[
+		\left(\int \abs{f(t_n,x)}^p\right)^{1/p} \simeq \left(\sum \abs{f(t_n,x_j)}^p\delta x\right)^{1/p} \simeq \left(\sum_j \abs{f_j^n}^p\delta x\right)^{1/p} = (\delta x)^{1/p}\norme{F^n}_{l^p}
+	\]
+	Or $\displaystyle\left(\int \abs{f(t_n,x)}^p\right)^{1/p} = \left(\int \abs{f^0(x)}^p\dx\right)^{1/p} \simeq \norme{F^0}_{l^p}(\delta x){1/p}$. En somme, la stabilité $\norme{F^n}_{l^p} \leq \norme{F^0}_ {l^p}$ traduit que le schéma numérique capte la propriété quantitative $\norme{f(t,x)}_{L ^p} = \norme{f^0}_{l^p}$ satisfaite par la solution exacte.\\
+	
+	\Large{\textbf{\underline{\circled2 Analyse au sens de Lax-(analyse de Fourier)}}}\\
+	
+	C'est le cas particulier où $f^0(x) \simeq e^{i\lambda x}\times \text{amplitude}$. Autrement dit, \circled{si} 
+	\[
+		f_j^n = c_ne^{i\lambda j\delta x}.
+	\]
+	\circled{Alors} $\begin{aligned}[t]
+		f_j^{n+1} &= \left(1-\frac{\delta t}{\delta x}\right)c_n e^{i\lambda j\delta x} + \frac{\delta t}{\delta x}c_n e^{i \lambda(j-1)\delta x}, \\
+		&= e^{i\lambda j \delta x}c_n\left[\left(1-\dfrac{\delta t}{\delta x}\right)+\dfrac{\delta t}{\delta x}e^{-i\lambda \delta x}\right],\\
+		&=c_{n+1}e^{i\lambda j\delta x},
+	\end{aligned}$\\
+	où $c_{n+1} = c_n\left[\left(1-\dfrac{\delta t}{\delta x}\right)+\dfrac{\delta t}{\delta x}e^{-i\lambda \delta x}\right]$
+	
+	\begin{thm}On a toujours (sous CFL) :
+		\begin{minipage}[t]{17cm}
+			\[
+				\abs{\left(1-\dfrac{\delta t}{\delta x}\right) + \dfrac{\delta t}{\delta x}e^{-i\lambda \delta x}} \leq 1
+			\]
+		\end{minipage}
+	\end{thm}
+	
+	Soit : $c_{n+1} = qc_n$ avec $\abs{q} \leq 1$ $\implies$ Stabilité.
+	
+	\begin{rmq}
+		On a donc stabilité du schéma upwind sou condition CFL (stailité en norme $l^p$ ou $L^p$ ou en norme $L^2/l^2$).
+	\end{rmq}
+	
+	Qu'en est-il de la consistance ?
+	
+	Ici, le schéma upwind est consistant d'ordre \textbf{un} en temps et d'ordre \textbf{un} en espace, car pour $f(t,x)$ solution régulière de $\diff ft + \diff fx = 0$. On a :
+	\[
+			\begin{aligned}
+				\dfrac{f(t_{n+1},x_j) - f(t_n,x_j)}{\delta t} + \dfrac{f(t_n,x_j) - f(t_n,x_{j-1})}{\delta x} &= &\diff ft(t_n,x_j) + \mathcal{O}(\delta t) \\
+				&&+ \diff fx(t_n,x_j) + \mathcal O(\delta x)\\
+				&=&\mathcal O(\delta t+\delta x)
+			\end{aligned}
+	\]
+	
+	\Large{\textbf{\underline{\circled{3} Diffusion numérique/dispersion numérique}}}\\
+	\circled{Si} il existe $\varphi(t,x)$ régulière telle que $f^n_j = \varphi(t_n,x_j)$.
+	
+	\circled{Alors} $\dfrac{\varphi (t_{n+1},x_j)-\varphi(t_n,x_j)}{\delta t} + \dfrac{\varphi(t_n,x_j)-\varphi(t_n,x_{j-1})}{\delta x} = 0$. Soit :
+	\[
+		\forall t,x \; \diff\varphi t(t,x) + \diff\varphi x(t,x) = \mathcal O(\delta t+\delta x)
+	\]
+	\underline{De là, on en déduit :}
+	\[
+		\diff\varphi t(t_n,x_j) + \dfrac{\delta t}2\dfrac{\partial^2\varphi}{\partial t^2}(t_n,x_j) + \mathcal O(\delta t^2) + \diff\varphi x(t_n,x_j) - \dfrac{\delta x}2\dfrac{\partial^2\varphi}{\partial x^2}(t_n,x_j)+\mathcal O(\delta x^2) = 0
+	\]
+	Soit : 
+	\[
+		\diff\varphi t(t,x) + \diff\varphi x(t,x) + \dfrac{\delta t}2 \dfrac{\partial^2 \varphi}{\partial t^2}(t,x) - \dfrac{\delta x}2\dfrac{\partial^2 \varphi}{\partial x^2}(t,x) = \mathcal O(\delta t^2 + \delta x^2).
+	\]
+	Pareillement :\\ $\diff\varphi t(t,x) = -\diff\varphi x(t,x) + \mathcal O(\delta t+\delta x)$ $ \implies$ $\dfrac{\partial^2\varphi}{\partial t^2}(t,x) = \dfrac{\partial^2 \varphi}{\partial x^2} + \mathcal{O}(\delta t+\delta x)$
+	
 	\section{TD}
 	
 	\begin{exo}$ $
@@ -1433,4 +1536,5 @@
 		\end{enumerate}
 		\end{minipage}
 	\end{exo}
+	
 \end{document}
