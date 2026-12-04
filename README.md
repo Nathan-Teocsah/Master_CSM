@@ -37,6 +37,10 @@ _Vacances_ 11 -> 26
 - Mercredi 25 : CC pratique logiciel EF
 - Jeudi 26 : CC programmation de base C++
 
+## Décembre 2026
+- Lundi 7 : CC phénomène de propagation
+- Lundi 14 : TP évalué C++ complément
+
 ## Janvier 2027
 - Mercredi 6 : Oral GPU
 

@@ -1,20 +1,21 @@
-kappa_magma = 1e-6;
-kappa_rock = 2*kappa_magma;
+kappa_0 = 1e-6;
+kappa_1 = 0.1*kappa_0;
 w = 50; # largeur du "dyke"
 
 tmin = 0
 tmax = 60*365.25*24*3600 # 7 jours
 
-xmin = -50
-xmax = 50
+xmin = -100
+xmax = 100
+
+xmin_kappa = 50
+xmax_kappa = 75
 
 Tmagma = 1200
 Trock = 300
 
-
 dt = 7*24*3600
 dx = 0.1
-CFL = kappa*dt/(dx^2)
 
 t = collect(tmin:dt:tmax)
 x = collect(xmin:dx:xmax)
@@ -35,9 +36,14 @@ T0[n_min:n_max] .= Tmagma
 T0[1:n_min-1] .= Trock
 T0[n_max+1:end] .= Trock
 
-kappa[n_min:n_max] .= kappa_magma
-kappa[1:n_min-1] .= kappa_rock
-kappa[n_max+1:end] .= kappa_rock
+#remplissage de kappa
+
+n_min = round(Int, (xmin_kappa-xmin)/dx)
+n_max = round(Int, (xmax_kappa-xmin)/dx)
+
+kappa[n_min:n_max] .= kappa_1
+kappa[1:n_min-1] .= kappa_0
+kappa[n_max+1:end] .= kappa_0
 
 #Sous-diagonale
 I = collect(2:1:length(x))
@@ -83,7 +89,12 @@ heatmap(
     colorbar_title = "Temperature"
 )
 
+vline!([xdebut], color=:red, linestyle=:dash, linewidth=2, label="magma")
+vline!([xfin], color=:red, linestyle=:dash, linewidth=2,label=false)
 
+
+vline!([xmin_kappa], color=:green, linestyle=:dash, linewidth=2, label="kappa_1")
+vline!([xmax_kappa], color=:green, linestyle=:dash, linewidth=2,label=false)
 
 #=
 temps = 10 # jours

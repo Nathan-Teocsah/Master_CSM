@@ -30,10 +30,10 @@ class Complexe{
         Complexe operator*(const Complexe&) const;
         Complexe operator/(const Complexe&) const;
 
-        Complexe operator+=(const Complexe&);
-        Complexe operator-=(const Complexe&);
-        Complexe operator*=(const Complexe&);
-        Complexe operator/=(const Complexe&);
+        Complexe& operator+=(const Complexe&);
+        Complexe& operator-=(const Complexe&);
+        Complexe& operator*=(const Complexe&);
+        Complexe& operator/=(const Complexe&);
         bool operator==(const Complexe&) const;
         bool operator!=(const Complexe&) const;
 };
@@ -42,15 +42,30 @@ class Complexe{
 class FTVector:public std::vector<Complexe>{
     private:
         vector<Complexe> poly;
-        Complexe (**f)(double); //fonction sur laquelle on va appliquer la transformée de fourier
+        Complexe (*f)(double); //fonction périodique (de période 1 par défaut), sur laquelle on va appliquer la transformée de fourier
+    
+        void Initialize(int&);
+        void DiscreteFourier(int n=0);
+        void DiscreteFourierInverse();
+        void FastFourier(int fin=0, int debut = 0, int iter = 1,vector<Complexe>* tmp_poly = nullptr);
+
     public:
         FTVector(); // Vecteur vide
-        FTVector(Complexe (**)(double)); //Affectation à une fonction pour effectuer la transformée de fourier
+        FTVector(Complexe (*)(double), int n=0); //Affectation à une fonction pour effectuer la transformée de fourier
         FTVector(const vector<Complexe>&); //Vecteur sur lequel appliquer la transformée de fourier (inverse ou non)
         FTVector(const FTVector&);  //par copie
-        
-        void FourierDiscrete(int n=0);
+
+        ~FTVector();//destructeur        
+
+        FTVector& operator=(const FTVector&);
+        Complexe& operator[](const int);
+        int size();
+
+        void Fourier(const int n = 0, const std::string cas="");
+        void Fourier(const std::string cas);
         void FourierInverse();
+
+        void save(const std::string filename) const;
 };
 
 
