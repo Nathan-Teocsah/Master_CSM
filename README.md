@@ -41,7 +41,8 @@ _Vacances_ 11 -> 26
 - Lundi 7 : CC phénomène de propagation
 - Vendredi 11 : TP évalué COMSOL
 - Lundi 14 : TP évalué C++ complément
-- Vendredi 17 : __Compte rendu TP Optim__
+- mardi 15 : TP évalué FreeFem
+- Vendredi 18 : __Compte rendu TP Optim__
 
 ## Janvier 2027
 - Mercredi 6 : __Oral GPU__
