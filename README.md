@@ -39,8 +39,12 @@ _Vacances_ 11 -> 26
 
 ## Décembre 2026
 - Lundi 7 : CC phénomène de propagation
+- Vendredi 11 : TP évalué COMSOL
 - Lundi 14 : TP évalué C++ complément
+- Vendredi 17 : __Compte rendu TP Optim__
 
 ## Janvier 2027
-- Mercredi 6 : Oral GPU
+- Mercredi 6 : __Oral GPU__
+- Vendredi 8 : __Oral C++__
+- Vendredi 15 : __Rapport SVT__
 

@@ -122,7 +122,7 @@ void FTVector::Initialize(int& n){
     else if (n!=0 && f!=nullptr){
         poly = vector<Complexe>(n);
         for (int i=0;i<n;i++)
-            poly[i] = f((double) i/n);            
+            poly[i] = f((double) i/n)/n;            
     }
     else{
         cout << "Information manquante pour appliquer la transformee de fourier discrete." << endl;
@@ -221,7 +221,18 @@ void FTVector::Fourier(int n,const string cas){
         else
             FTVector::FastFourier(n);
     }
-    if (cas=="discrete"){
+    else if(cas=="complete"){
+        if (pow(2,int(log2(n)))!=n){
+            int new_n = pow(2,int(log2(n))+1);
+            cout << "--> Rajout de "<< new_n-n << "zeros à la fin du vecteur fourni." <<endl;
+            for (int i=0;i<new_n-n;i++)
+                poly.push_back(0);
+            FTVector::DiscreteFourier(n);
+        }
+        else
+            FTVector::FastFourier(n);
+    }
+    else if (cas=="discrete"){
         FTVector::DiscreteFourier(n);
     }
 };
