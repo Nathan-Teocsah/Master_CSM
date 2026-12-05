@@ -56,21 +56,25 @@ fprintf('CGM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f\n', ...
 
 
 %% Fonction (d)
-f = @(x) 100*(x(2)-x(1)^2)^2 + (1-x(1))^2;
-
-gradf = @(x) [
-    -400*(x(2)-x(1)^2)*x(1) - 2*(1-x(1));
-    200*(x(2)-x(1)^2)
-];
 
 %% SDM
+
+n = 10;
+x0 = 2*ones(n,1);
+
+prec = 1e-8;
+itermax = 10000;
+
+f = @(x) DENNI(x);
+gradf = @(x) gradDENNI(x);
+
 [xSD, itSD, real_tol] = SDM(x0,f,gradf);
 [xCG, itCG, real_tol_CG] = CGM(x0,f,gradf);
 
 fSD = f(xSD);
 fCG = f(xCG);
 
-fprintf('\n--- Fonction (b) ---\n');
+fprintf('\n--- Fonction (d) ---\n');
 
 fprintf('SDM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f\n', ...
     xSD(1),xSD(2),fSD,itSD,real_tol);

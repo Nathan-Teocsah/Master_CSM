@@ -9,7 +9,7 @@ function [xmin,iter,real_tol] = SDM(x0,f,gradf,tol=1e-4,nb_iter=1000)
 
         % Methode d'Armijo
         tau = 0.5;
-        c = 1e-4;
+        c = 0.5;
         rho_k = 1;
         while f(x_k+rho_k*d_k) > f(x_k)-c*rho_k*norm(d_k)^2
             rho_k = rho_k*tau;
