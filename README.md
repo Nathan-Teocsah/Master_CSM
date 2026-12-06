@@ -45,7 +45,8 @@ _Vacances_ 11 -> 26
 - Vendredi 18 : __Compte rendu TP Optim__
 
 ## Janvier 2027
-- Mercredi 6 : __Oral GPU__
+- Mercredi 6 : CC GPU/MPI
+- jeudi 7 : __Oral GPU/MPI__
 - Vendredi 8 : __Oral C++__
 - Vendredi 15 : __Rapport SVT__
 

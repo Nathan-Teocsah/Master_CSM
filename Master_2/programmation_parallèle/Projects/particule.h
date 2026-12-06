@@ -5,13 +5,13 @@
 
 class particule:public std::vector<double>{
     private:
-        std::vector<double> r;
-        std::vector<double> v;
-        std::vector<double> a;
-        int dim = 3;
+        std::vector<double> r; // Positions
+        std::vector<double> v; // Vitesses
+        std::vector<double> a; // Accélérations
+        int dim;
     public:
         particule();
-        particule(const std::vector<double>&,const std::vector<double>&,const std::vector<double>&);
+        particule(const std::vector<double>&,const std::vector<double>&,const std::vector<double>&, const int dim=3);
         particule(const particule&);
 };
 
