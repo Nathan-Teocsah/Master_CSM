@@ -18,3 +18,6 @@ il semble que que le nuage de point s'étale sur l'axe des z et s'applatti dans 
 - bugs trouvés : 
 1. mauvaise implémentation de l'intégrateur numérique de Verlet en vitesse (mais je ne sais toujours pas pourquoi le nuage s'étalais le long de l'axe des z)
 2. la formule pour la force dans le poly est fausse c'est r_j-r_i et r_i-r_j dans (1).
+
+# Mercredi 9 décembre
+- programme serial terminé et fonctionnel (l'énergie est conservée) et on a bien un effondrement à t= 1.11 environ, o observe de plus une expension après l'effondrement du nuage.

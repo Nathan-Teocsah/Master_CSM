@@ -1,0 +1,462 @@
+\documentclass[12pt,a4paper]{article}
+
+\makeatletter
+\def\input@path{{/home/maenwe/Master_CSM/modèle_cours_latex}}
+\makeatother
+
+\usepackage{prise_de_note}
+\graphicspath{{images}}
+\begin{document}
+	\pagenumbering{gobble}
+	\begin{titlepage}
+		\centering
+		
+		% Logo
+		\begin{figure}[h]
+			\centering
+			% Ajustez la largeur si besoin (ex: 0.4 ou 0.6)
+			\includegraphics[width=0.5\textwidth]{/home/maenwe/Master_CSM/modèle_cours_latex/logo.jpg} 
+		\end{figure}
+		
+		\vspace{2cm}
+		
+		% Filet horizontal du haut
+		\rule{\linewidth}{0.5mm} \\[0.4cm]
+		
+		% Titre
+		{\color{bleuTitre} \Huge \bfseries Contrôle optimal} \\[0.4cm]
+		
+		% Filet horizontal du bas
+		\rule{\linewidth}{0.5mm}
+		
+		\vspace{1.5cm}
+		
+		{\Large \textbf{Cours}}
+		
+		\vfill
+		
+		% Bloc Informations
+		\begin{minipage}{0.45\textwidth}
+			\begin{flushleft} \large
+				\textbf{Enseignant :} \\
+				M. Abdelaziz \textsc{BELMILOUDI}\\
+				M. Olivier \textsc{LEY}
+			\end{flushleft}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.45\textwidth}
+			\begin{flushright} \large
+				\textbf{Étudiant :} \\
+				Nathan \textsc{HASCOET}
+			\end{flushright}
+		\end{minipage}
+		
+		\vspace{2cm}
+		
+		% Date
+		{\large \today}
+		
+	\end{titlepage}
+	
+	\tableofcontents
+	
+	\newpage
+	\pagenumbering{arabic}
+	\setcounter{page}{1}
+	
+	\part{Cours}
+	
+	\section{Formulation mathématiques du problème}
+	
+	\subsection{Système contrôlé}
+	
+	
+	On cherche à résoudre le système ci-dessous, presque partout (car $\alpha$ peut-être fortement non continue) :
+	
+	$\begin{cases}
+		y'(t) = b(y(t),\alpha(t))\\
+		y(0) = x \in \R^n
+	\end{cases}$, $0\leq t\leq T$ ($T \in \R^+\cup\{+\infty\}$).
+	
+	avec $b : \R^n \times A \to \R^n$ \underline{champ de vecteurs}, où $A$ est appelé ensemble de contrôle. On a $y(t) = y_{x,T,\alpha}(t)$ trajectoire ou état et $\alpha : [0,\, T] \to A$ une fonction de contrôle de  commande (stratégie).
+	
+	\begin{rmq}
+		Quand on change le contrôle, la trajectoire change.
+	\end{rmq}
+	
+	\subsection{Contrôle admissible, régularité du contrôle}
+	
+	$\alpha \in \mathrm L^\infty([0,\,T];\, A)$ contrôle en boucle ouverte.\\
+	$\alpha(y(t))$ contrôle en boucle fermée par retour d'état (feedback).
+	
+	\vspace{-.5cm}
+	
+	\subsection{Contrôlabilité}
+	
+	$\mathrm{Acc}(x,t) = \left\{z \in \R^n;\, \exists \alpha \in \mathcal A_T,\, y_{x,t,\alpha}(t) = z\right\}$ est l'ensemble accessible ou ateignable à partir de l'éat $x$ en temps $t \in [0,\, T]$. Un système est dit contrôlable si :
+	\[
+		\forall x,z \in \R^n,\, \exists t \in [0,T],\; z \in \mathrm{Acc}(x,t)
+	\]
+	
+	\vspace{-1cm}
+	
+	\subsection{Solutions de l'EDO}
+	
+	On étudie les sytème suivant et on le représente sous forme intégrale :
+	
+	\[
+	\begin{cases}
+		y' = b(y,\alpha)\\
+		y(0) = x
+	\end{cases} \iff y(t) = x+ \displaystyle \int_0^t b(y(s),\alpha(s))\mathrm ds
+	\]
+	
+	on prend un \textbf{champ de vecteur continue} $b \in \mathcal C^0(\R^n\times A)$ et on suppose que $b$ est \textbf{lipschitzienne en la première variable}.
+	
+	\begin{thm}$ $
+		
+		\begin{minipage}[t]{17cm}
+			Sous ces hypothèses, il existe une unique solution globale de l'EDO contrôlée pour tout $x \in \R^n$ et pour tout $\alpha \in \mathrm L^\infty([0,\, T],\,A)$ (ie. une solution qui vérifie le système presque partout). Cette solution est absolument continue $y$ (ie. $y \in \mathrm{AC}([0,\, T])$). L'égalité suivante est vraie presque partout sur $[0\,T]$:
+			\[
+				y'(t) = b(y(t),\alpha(t))
+			\]
+		\end{minipage}
+	\end{thm}
+	
+	\begin{defi}[Absolue continuité]$ $
+		
+		\begin{minipage}{17cm}
+			Une fonction $y$ est absolument continue si :
+			\begin{enumerate}[label=\textbullet]
+				\item $y$ est continue.
+				\item $y$ est différentiable presque partout sur $[0,\, T]$.
+				\item $y$ vérifie le théorème fondamental de l'analyse : $y(t) = y(0) + \displaystyle\int y'(s) \mathrm ds$.
+			\end{enumerate}
+		\end{minipage}
+	\end{defi}
+	
+	On a pour la solution du système précédent :
+	\[
+		\begin{cases}
+			\abs{y_{x,\alpha}(t) - y_{x,\alpha}(s)} \leq C \abs{t-s}\\
+			\abs{y_{x_1,\alpha}(t) - y_{x_2,\alpha}(t)} \leq \left(e^{C_b t}-1\right)\abs{x_1-x_2}
+		\end{cases}
+	\]
+	
+	\subsection{Formulation (de Bolza) du problème de contrôle optimal.}
+	
+	\textbf{\underline{Horizon fini}} ($T < +\infty$) et le coût associé à chaque trajectoire 
+	\[
+	J(x,t,\alpha) = \displaystyle\int_0^t \underbrace{l(y_{x,\alpha}(s),\alpha(s))}_{\text{coût instantanée}}\mathrm ds + \underbrace{g(y_{x,\alpha}(t))}_{\text{coût final}}
+	\]
+	
+	\underline{hypothèse classique :} \begin{enumerate}[label=\textbullet]
+		\item $l$ est lipschitzienne en la première variable.
+		\item $l$ est bornée.
+		\item $g$ est lipschitzienne.
+		\item $g$ est bornée.
+	\end{enumerate}
+	
+	Problème contrôle optimal à horizon fini : \fbox{$V(x,t) = \underset{\alpha \in \mathcal A_T}\inf J(x,t,\alpha)$}
+	
+	\textbf{\underline{Horizon infini}} $T = +\infty$ et $\mathcal A_\infty = \mathrm{L}^\infty([0,\,+\infty];\,A)$.
+	\[
+		J(x,\alpha) = \int_0^{+\infty} e^{-\lambda s}l(y_{x,\alpha}(s),\alpha(s))\mathrm{ds}
+	\]
+	l'exponentielle dans l'intégrale est ce qu'on appelle un \textbf{facteur d'escompte} et $\lambda>0$ est le \textbf{taux d'actualisation} et comme auparavant $l$ est le coût instantanée.
+	
+	\section{Principe de la programmation dynamique}
+	
+	\vspace{-.5cm}
+	
+	\subsection{Méthode de résolution des problème de contrôle optimal}
+	
+	Il existe deux méthode : \begin{minipage}{10cm}
+		\begin{enumerate}[label=\textbullet]
+			\item méthodes directes
+			\item Méthodes indirecte
+		\end{enumerate}
+	\end{minipage}
+	
+	Nous avons déjà étudier une méthode indirecte : \textbf{Méthode de Pontriaguine}. Nous allons en voir une nouvelle (méthode indirecte) : \textbf{méthode de Bellman}.
+	
+	\vspace{-.5cm}
+	
+	\subsection{Rappel}
+	
+	$\begin{cases}
+		y'() = b(y(t),\alpha(t))\\
+		y(0) = x \in \R^n
+	\end{cases}$ avec $T\geq 0$ avec $b$ lipschitzienne globale en $x$ et continue en ces deux variables et $\alpha \in \mathrm{L}^\infty([0,\,+\infty[);\, A)$ avec $A$ compact. On rappel que $V$ est la fonction valeur de la forme :
+	\begin{equation}
+		V(x) = \underset{\alpha \in \mathcal A_\infty}\inf J(x,\alpha) = \int_0^{+\infty} e^{-\lambda t}l(y(t),\alpha(t))\dt
+	\end{equation} 
+	, à horizon infini.
+	
+	\vspace{-.5cm}
+	
+	\subsection{Principe de la programmation dynamique}
+	
+	\begin{thm}[PFD horizon infini]$ $
+		
+		\begin{minipage}{17cm}
+			Pour tout réel $h > 0$ on a la formule suivante sur la fonction valeur:
+			\begin{equation}
+				V(x) = \underset{\alpha \mathcal A_\infty}\inf\left\{\int_0^h l(y_{x,\alpha}(t),\alpha(t))e^{-\lambda t} \dt + V(y_{x,\alpha}(h)e^{-\lambda h})\right\}
+			\end{equation}
+		\end{minipage}
+	\end{thm}
+	
+	\vspace{-.5cm}
+	\begin{proof}[preuve simplifiée]$ $
+		
+		\begin{minipage}{17cm}
+			On suppose qu'il existe $y^\star$ un contrôle optimal $\alpha^\star$. On appelle $y^\star = y_{x,\alpha^\star}$ la trajectoire optimale associée. On a alors :
+			\[
+				V(x) = J(x,\alpha^\star) = \int_0^{+\infty} l(y^\star(t),\alpha^\star(t))e^{-\lambda t}\dt = \int_0^h l(y^\star,\alpha^\star)e^{-\lambda t} \dt + \int_h^{+\infty} l(y^\star,\alpha^\star)e^{-\lambda t} \dt.
+			\]
+			On utilise la propriété de semi-groupe sur les EDP :
+			\[
+				\begin{aligned}
+					\int_h^{+\infty} l(y^\star,\alpha^\star)e^{-\lambda t} \dt &= \int_0^{+\infty}l(y^\star(h+s),\alpha^\star(h+s))e^{-\lambda(h+s)}\mathrm ds\\
+					&= e^{-\lambda h}\int_0^{+\infty} l(y_{x,\alpha^\star}(h+s),\alpha^\star(h+s))e^{-\lambda s} \mathrm ds\\
+					&= e^{-\lambda h}\int_0^{+\infty} l(y_{z,\hat\alpha}(s),\hat\alpha(s))e^{-\lambda s}\mathrm ds\\
+					&= e^{-\lambda h}V(z)\\
+					&= e^{-\lambda h}V(y_{x,\alpha^\star}(h))
+				\end{aligned}
+			\]
+		\end{minipage}
+		
+		, avec $z = y_{x,\alpha^\star(\cdot+h)}(h)$, ainsi :
+		\[
+		V(x) = \int_0^h l(y^\star,\alpha^\star)\dt + e^{-\lambda h}V(y_{x,\alpha^\star}(h)).
+		\]
+	\end{proof}
+	
+	On rappel que la fonction valeurs pour l'horizon finie est :
+	
+	\[
+		\fbox{$V(x,t) = \underset{\alpha \in \mathcal \mathcal A_t}\inf J(x,t,\alpha) = \displaystyle\int_0^t l(y(s),\alpha(s))\mathrm ds + g(y(t))$}
+	\]
+	
+	\begin{thm}[PFD horizon fini]$ $
+		
+		\begin{minipage}{17cm}
+			Pour tou réel $h >0$, on à la formule suivante sur la fonction valeur :
+			\[
+				V(x,t) = \underset{\alpha\in \mathcal A_t}\inf\left\{\int_0^h l(y_{x,\alpha}(s),\alpha(s))\mathrm ds + V(y_{x,\alpha}(h),t-h)\right\}
+			\]
+		\end{minipage}
+	\end{thm}
+	
+	\subsection{Problème de temps de sortie (horizon infini)}
+	
+	On introduit le 1er temps de sortie : $\tau = \tau_{x,\alpha} = \inf\left\{t\geq 0;\, y_{x,\alpha}(t) \not\in \Omega\right\}$. On introduit de plus la fonction valeur associé au problème :
+	\begin{equation}
+		V(x) = \underset{\alpha \in \mathcal A_t}\int_0^t l(y_{x,\alpha}(t),\alpha)e^{-\lambda s}\mathrm ds + \varphi(y_{x,\alpha}(\tau))e^{-\lambda \tau}
+	\end{equation}
+	, on appelle $\varphi$ le \textbf{coût de sortie}.
+	
+	\begin{thm}[PFD]$ $
+		
+		\begin{minipage}{17cm}
+			Pour tout réel $h>0$, on à la formule suivante sur la fonction valeur :
+			\begin{equation}
+				V(x) = \underset{\alpha\in \mathcal A_\infty}\inf\int_0^{\min(h,\tau)} l(y_{x,\alpha},\alpha)e^{-\lambda t}\dt + \mathbb1_{h<\tau} V(y_{x,\alpha}(h))e^{-\lambda h} + \mathbb1_{h>\tau}\varphi(y_{x,\alpha}(\tau))e^{-\lambda\tau}
+			\end{equation}
+		\end{minipage}
+	\end{thm}
+	
+	\vspace{-.8cm}
+	
+	\section{Régularité de la fonction valeur}
+	
+	En général la fonction \textbf{n'est pas différentiable}. La meilleur régularité est donné dans exercice 1 de la feuille de Travaux Dirigées 2.
+	
+	\vspace{-.5cm}
+	
+	\section{La fonction est solution de l'EDP Hamilton-Jacobi-Bellman}
+	
+	\begin{thm}[HJB horizon infini]$ $
+		
+		\begin{minipage}{17cm}
+			La fonction valeur $V(x)$ est solution de l'EDP stationnaire suivante :
+			\begin{equation}
+				\lambda V(x) + H(x,\nabla V(x)) = 0
+			\end{equation}
+			, où $H(x,p) = \underset{a\in A}\sup\left\{-\left<b(x,a),p\right>-l(x,a)\right\}$.
+		\end{minipage}
+	\end{thm}
+	
+	\begin{thm}[HJB horizon fini]$ $
+
+		\begin{minipage}{17cm}
+			La fonction valeur $V(x)$ est solution de l'EDP parabolique d'évolution suivante :
+			
+			\begin{equation}
+				\begin{cases}
+					\dfrac{\partial V}{\partial t}(x,t) + H(x,\nabla V(x,t)) = 0\\
+					V(x,0) = g(x)
+				\end{cases}
+			\end{equation}
+		\end{minipage}
+	\end{thm}
+	
+	\begin{thm}[HJB temps de sortie]$ $
+		
+		\begin{minipage}{17cm}
+			La fonction valeur $V(x)$ est solution de l'EDP stationnaire avec condition de Dirichlet au bord suivante :
+			
+			\begin{equation}
+				\begin{cases}
+					\lambda V(x) + H(x,\nabla V(x)) = 0 & x \in \Omega\\
+					V(x) = \varphi(x) & x \in \partial \Omega
+				\end{cases}
+			\end{equation}
+		\end{minipage}
+	\end{thm}
+	
+	\section{EDP et contrôle}
+	
+	On considère le problème suivante :
+	\begin{equation}
+		\begin{cases}
+			\dfrac{\partial u}{\partial t} - \Delta u + G(u) = f & \text{ sur } (0,T)\times \Omega\\
+			\dfrac{\partial u}{\partial n} = g & \text{ sur } (0,T)\times \partial \Omega\\
+			u(t=0,x) = u_0 & \text{ sur } \Omega\\
+					
+		\end{cases}
+	\end{equation}
+	
+	
+	\begin{ex}$ $
+		
+		\begin{minipage}{17cm}
+			Exemple de fonction :
+			\begin{enumerate}[label=$\textbullet$]
+				\item $G(u) = p(u-u_a)$ où $p$ est une pulsion et $u$ représente une température
+				\item $G(u) = u^3$
+				\item $G(u) = u^2\abs{u}$
+			\end{enumerate}
+		\end{minipage}
+	\end{ex}
+	
+	\textbf{\underline{Hypothèses :}} \begin{minipage}[t]{15cm}
+		$G$ est suffisamment régulière, on suppose que le problème primal admet une solution et une seule dans $\mathrm L^2(0,T,H^1(\Omega))\times\mathrm L^\infty(0,\pi,\mathrm L^2(\Omega))$ avec $\dfrac{\partial u}{\partial t} \in \mathrm L^2(0,T,\mathrm L^2(\Omega))$.
+	\end{minipage}
+	
+	\textbf{\underline{Position du Problème :}} \begin{minipage}[t]{13cm}
+		Soit $\varphi$ une variable de contrôle dans un ensemble admissible $U_{ad}$.
+		\begin{enumerate}[label=\textbullet]
+			\item si $\varphi = f$ (avec $u_0$ et $g$ donnés) : $U_{ad} \subset \mathrm L^2(0,T,\mathrm L^2(\Omega))$
+			\item Si $\varphi = g$ (avec $u_0$ et $f$ donnés) : $U_{ad} \subset \mathrm L^20,T,\mathrm L^2(\Gamma))$
+			\item Si $\varphi = u_0$ (avec $g$ et $f$ donnés) :$U_{ad} \subset\mathrm L^2(\Omega)$
+		\end{enumerate}
+	\end{minipage}
+	
+	Le problème de contrôle est de trouver $\varphi^\star \in U_{ad}$ tel que :
+	\begin{equation}
+		J(\varphi^\star) = \underset{\varphi \in U_{ad}}\inf J(\varphi)
+	\end{equation}
+	avec $J(\varphi) = \frac12\displaystyle\int_0^T\int_{\Omega}\abs{u-u_{obs}}^2\dx\dt+\frac\alpha2\norme\varphi_{U_c}^2$, où :
+	\begin{enumerate}[label=\textbullet]
+		\item $U_c = \mathrm L^2(0,\pi,\mathrm L^2(\Omega))$ si $\varphi = f$
+		\item $U_c = \mathrm L^2(0,\pi,\mathrm L^2(\Gamma))$ si $\varphi = g$
+		\item $U_c = \mathrm L^2(\Omega)$ si $\varphi = u_0$
+	\end{enumerate}
+	, et $u = \mathcal F(\varphi)$ avec $\mathcal F$ l'opérateur solution qui $\varphi \in U_{ad} \mapsto u = \mathcal F(\varphi)$ solution du problème primal.
+	
+	On suppose que le problème de contrôle admet une solution et une seule ($\varphi^\star$, $u^\star = \mathcal F(\varphi^\star)$). Donnons la condition d'optimalité du 1er ordre de la solution ($\varphi^\star$, $u^\star = \mathcal F(\varphi^\star)$). On se place dans le cas où $\varphi = f$.
+	
+	\textbf{\underline{Etape 1 :}} calcul de $w = \mathcal F'(f).\psi$ et $J'(f).\psi$. D'après le problème primal, $w$ est solution de :
+	\begin{equation}
+		\begin{cases}
+			\dfrac{\partial w}{\partial t}-\Delta w + 3u^2w = \psi\\
+			\dfrac{\partial w}{\partial n} = 0\\
+			w(0,x) = 0
+		\end{cases}
+	\end{equation}
+	
+	$J'(f).\psi = \dfrac{\gamma_1}2\displaystyle\int_0^T\int_{\Omega} 2w(u-u_{obs}) \dx\d + \dfrac{\alpha}2\int_0^T\int_\Omega 2f\psi\dx\dt + \dfrac{\gamma_2}2\int_\Omega w(t=T,w)(u(T,x)-u_{obs})\dx\dt$
+	
+	\textbf{\underline{Etape 2 :}} Introduire le problème adjoint. Soit $\overset\sim u$ une fonction assez régulière
+	
+	\[
+		\begin{aligned}
+			\int_0^T\int_\Omega \frac{\partial w}{\partial t} \overset\sim u\,\dx\dt  - \int_0^T\int_\Omega \Delta w u^2\dx\dt + \int_0^T\int_\Omega 3u^2 w\, \overset\sim u\, \dx\dt &= \int_0^T\int_\Omega\psi\, \overset\sim u\, \dx\dt
+		\end{aligned}
+	\]
+	Et :
+	\[
+	\begin{aligned}
+		\int_0^T \frac{\partial w}{\partial t}\overset\sim u\, \dt &= \int_0^T-\frac{\partial \overset\sim u}{\partial t} w\dx\dt + \overset\sim u(T,x)w(T,x)-\overset\sim u(0,x)w(0,x)\\
+		&=\int_0^T - \frac{\partial \overset\sim u}{\partial t} w\dx\dt + \overset\sim u(T,x)w(T)
+	\end{aligned}
+	\]
+	puis :
+	\[
+	\begin{aligned}
+		\int_0^T \Delta w \overset\sim u \dx &= \int_\Omega - \nabla w \nabla \overset u \dx + \int_\Gamma \frac{\partial w}{\partial n} \overset\sim u \mathrm d\Gamma\\
+		&= \int_{\Omega} - \nabla w \nabla\overset\sim u \dx \\
+		&= \int_\Omega \Delta \overset\sim u w\dx - \int_\Gamma\frac{\partial \overset\sim u}{\partial n} w\mathrm d\Gamma
+	\end{aligned}
+	\]
+	Ainsi le \textbf{problème primal} devient :
+	\begin{equation}
+		\int_0^T\int_\Omega\left(-\frac{\partial \overset\sim u}{\partial t} - \Delta \overset\sim u + 3u^2\overset\sim u\right)w\dx\dt + \int_\Omega \overset\sim u(T,x)w(T,x) \dx + \int_0^T\int_\Gamma \frac{\partial\overset\sim u}{\partial n}w \mathrm \Gamma\dt = \int_0^T\int_\Omega \overset\sim u \psi \dx\dt
+	\end{equation}
+	Supposons que $\overset\sim u$ est solution du problème suivant (adjoint ou dual) :
+	\begin{equation}
+		(PA) \begin{cases}
+			-\frac{\partial \overset\sim u}{\partial t} - \Delta \overset\sim u + 3u^2\overset\sim u = \gamma_1(u-u_{obs})\\
+			\frac{\partial \overset\sim u}{\partial n} = 0\\
+			\overset\sim u(T,x) = \gamma_2(u(T,x)-u_{obs}(x))
+		\end{cases}
+	\end{equation}
+	Alors le problème dual intermédiaire devient :
+	\begin{equation}
+		\int_0^T\int_\Omega \gamma_1(u-u_{obs})w\dx\dt + \int_\Omega\gamma_2(u(T,x)-u_{obs}(x))w(T,x)\dx = \int_0^T\int_\Omega \overset\sim u\psi \dx\dt
+	\end{equation}
+	
+	
+	\newpage
+	
+	\part{Travaux dirigés}
+	
+	\section{TD1}
+	
+	\begin{enumerate}
+		\item La formule générale des solutions de (1) sont de la forme :
+		\begin{equation}
+			Y(s) = e^{sM}Y_0 + e^{sM}\int_0^s e^{-\sigma M}N\alpha(\sigma)\mathrm d \sigma
+		\end{equation}
+		
+		\item On cherche l'ensemble des $X \in \R^n$ tel qu'il existe $U \in \mathcal{A}_t$ tel que $Y(t) = X$. C'est l'ensemble des $X$ de la forme suivante en faisant varier $U \in \mathcal A_t$ :
+		\begin{equation}
+			e^{t\alpha}Y_0 + e^{t\alpha}\int_0^t e^{-\sigma \alpha}U(\sigma)\mathrm d \sigma = X
+		\end{equation}
+		
+		Pour $\alpha = 0$, on a alors :
+		\[			
+			Y_0 + \int_0^t U(\sigma)\mathrm d \sigma = X
+		\]
+		En prenant $U$ constant égal à $c \in [-1,\, 1]$ on a : $X = Y_0 + ct$. Donc $\mathrm{Acc}(Y_0,t) = [Y_0-t,\,Y_0+t]$.
+		
+		\item On cherche à répondre à la question : existe t'il un contrôle $u$ et $t \in \R^+$ tel que :
+		\[
+			e^{\alpha t} y_0 + e^{\alpha t} \int_0^t e^{-\alpha s}u(s)\mathrm ds = 0.
+		\]
+		En prenant $u=-1$ pour tout temps on a :
+		\[
+			y_{y_0,u}(t) = e^{\alpha t}\left(y_0 + \dfrac{e^{-\alpha t}-1}\alpha\right)
+		\]
+		
+		Donc on a la condition nécessaire et suffisante que $y_0 \leq \frac1\alpha$ (la condition suffisante est démontré précédemment) et nécessaire car :
+		\[
+		\abs{y_0}  \leq  \int_0^t e^{-\alpha s}\mathrm ds = \dfrac{1-e^{\alpha t}}{\alpha}.
+		\]
+		
+		
+	\end{enumerate}
+	
+\end{document}

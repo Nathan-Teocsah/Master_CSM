@@ -392,28 +392,58 @@ particule& cloud_particle::operator[](int i){
     return cloud[i];
 };
 
-void cloud_particle::affiche(){
 
-    // Création du nuage de points
-    auto point_cloud = std::make_shared<open3d::geometry::PointCloud>();
+void cloud_particle::affiche(const std::string& name){
+    // Initialisation du visualiseur : une seule fois
+    if(!vis_initialisee){
+        if(!vis.CreateVisualizerWindow("Nuage de points 3D", 1000, 800)){
+            cerr << "Erreur de création de la fenêtre." << endl;
+            return;
+        }
+        // Création du nuage
+        point_cloud = make_shared<open3d::geometry::PointCloud>();
+        for(int i = 0; i < cloud.size(); i++){
+            point_cloud->points_.push_back(Eigen::Vector3d(cloud[i].x(),cloud[i].y(),cloud[i].z()));
+        }
+        point_cloud->PaintUniformColor({1.0,0.0,0.0});
+        // Création du repère
+        axes = open3d::geometry::TriangleMesh::CreateCoordinateFrame(1.0, Eigen::Vector3d(0,0,0));
+        // Ajout des géométries UNE SEULE FOIS
+        vis.AddGeometry(point_cloud);
+        vis.AddGeometry(axes, false);
+        /*
+        // Configuration de la caméra
+        auto& camera = vis.GetViewControl();
+        camera.SetLookat(Eigen::Vector3d(0,0,0));
+        camera.SetFront(Eigen::Vector3d(1,1,1).normalized());
+        camera.SetUp(Eigen::Vector3d(0,0,1));
+        camera.SetZoom(0.5);
+        */
+        vis.GetRenderOption().point_size_ = 4.0;
+        vis_initialisee = true;
+    }
 
-    int N = cloud.size();
+    else{
+        // Mise à jour des positions du nuage existant
+        point_cloud->points_.resize(cloud.size());
+        for(int i = 0; i < cloud.size(); i++)
+            point_cloud->points_[i] = Eigen::Vector3d(cloud[i].x(),cloud[i].y(),cloud[i].z());
+        // Information du visualiseur que la géométrie a changé
+        vis.UpdateGeometry(point_cloud);
+    }
 
-    for (int i = 0; i < N; i++)
-        point_cloud->points_.push_back(Eigen::Vector3d(cloud[i].x(), cloud[i].y(), cloud[i].z()));
+    // Actualisation du rendu
+    if(!vis.PollEvents())
+        return;
+    vis.UpdateRender();
 
-    // Couleur des points (rouge)
-    point_cloud->PaintUniformColor({1.0, 0.0, 0.0});
-
-    // Création du repère XYZ à l'origine
-    auto axes = open3d::geometry::TriangleMesh::CreateCoordinateFrame(1.0, Eigen::Vector3d(0, 0, 0));
-
-    // Affichage
-    open3d::visualization::DrawGeometries(
-        {point_cloud, axes},
-        "Nuage de points 3D"
-    );
+    // Enregistrement de l'image
+    if(!name.empty()){
+        vis.CaptureScreenImage(name, true);
+        cout << "Image sauvegardée : " << name << endl;
+    }
 }
+
 
 int cloud_particle::size(){return cloud.size();};
 

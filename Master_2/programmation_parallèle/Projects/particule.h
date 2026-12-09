@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <array>
+#include <open3d/Open3D.h>
 
 class vect:public std::vector<double>{
     public:
@@ -92,6 +93,11 @@ class cloud_particle:public particule{
         vect RayonRMS;
         std::vector<std::vector<bool>> force_computed;
 
+        open3d::visualization::Visualizer vis;// Géométries conservées entre les images
+        std::shared_ptr<open3d::geometry::PointCloud> point_cloud;
+        std::shared_ptr<open3d::geometry::TriangleMesh> axes;
+        bool vis_initialisee = false;
+        
         const double epsilon=0.05; // constante de lissage
         const double G=1; // constant de gravitation : 6.6743e-11
         void Compute_Force(const int,const int);
@@ -107,7 +113,7 @@ class cloud_particle:public particule{
         void update(); // update la position des particules
         double d_max();
         double d_mean();
-        void affiche();
+        void affiche(const std::string& save = "");
         int size();
         double t();
         double rayon_rms();
