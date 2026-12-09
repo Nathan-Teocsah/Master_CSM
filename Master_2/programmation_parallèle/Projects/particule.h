@@ -5,8 +5,6 @@
 #include <array>
 
 class vect:public std::vector<double>{
-    private:
-        std::vector<double> v;
     public:
         vect(const int n=0);
         vect(const int n,const double);
@@ -28,8 +26,6 @@ class vect:public std::vector<double>{
 vect operator*(const double, const vect&);
 
 class vect3:public std::array<double,3>{
-    private:
-        std::array<double,3> v;
     public:
         vect3();
         vect3(const double);
@@ -84,26 +80,41 @@ class particule:public vect3{
 class cloud_particle:public particule{
     private:
         std::vector<particule> cloud; // Ensemble des particules au temps t=time
-        std::vector<std::vector<vect>> force; // Forces appliquées à chaque particules 
+        std::vector<std::vector<vect3>> force; // Forces appliquées à chaque particules 
         double R; // rayon de la sphère dans laquelle évolue les particules
         double time; // temps courant
         double dt; // pas de temps
         double M_total; // masse totale du nuage
+        double dist2_max=0.0;
+        double dist_mean=0.0;
         vect energie_cinetique;
         vect energie_potentielle;
+        vect RayonRMS;
         std::vector<std::vector<bool>> force_computed;
 
-        const double epsilon=0.01; // constante de lissage
-        const double G=6.6743e11; // constant de gravitation
+        const double epsilon=0.05; // constante de lissage
+        const double G=1; // constant de gravitation : 6.6743e-11
         void Compute_Force(const int,const int);
-        vect3& Compute_acceleration(const int);
+        void Compute_acceleration(int i=-1);
         void Compute_cinetic();
         void Compute_potentiel();
         void reset_force();
+        void afficher_graphique(const vect&,const std::string&);
     public:
         cloud_particle(); //  par défaut créé une particule à la position (0,0,0)
         cloud_particle(const int, const double, const double R=1, const double M=1); // créé N particule uniformément dans une sphère de rayon R
-        void Update(); // update la position des particules
+        
+        void update(); // update la position des particules
+        double d_max();
+        double d_mean();
+        void affiche();
+        int size();
+        double t();
+        double rayon_rms();
+        void afficher_graphique();
+
+        particule& operator[](int);
+
 };
 
 #endif

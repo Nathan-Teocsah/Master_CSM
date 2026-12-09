@@ -9,3 +9,12 @@
 - Je croyais que la classe vector en C++ intégrait déjà un opérateur d'addition mais apparament non.
 - Création d'une classe vect dérivée de la classe vector permettant d'éffectuer les opérations usuelles sur les vecteurs.
 - Schéma numérique codé, reste plus qu'à effectuer des test dessus et créer une fonction membre pour enregistrer les données.
+- Pourquoi n'y a t'il pas un signe moins devant la formule de l'énergie potentielle ?
+
+# Mardi 8 décembre
+- bug dans le programme, les distances maximums entre les points à l'initialisation sont de 0...
+- bug trouvé : j'ai mal initialisé mes vecteurs 3d dans ma classe vect3 par contre les distances divergent (comme s'il y avait une répulsion) :
+il semble que que le nuage de point s'étale sur l'axe des z et s'applatti dans le plan (x,y)
+- bugs trouvés : 
+1. mauvaise implémentation de l'intégrateur numérique de Verlet en vitesse (mais je ne sais toujours pas pourquoi le nuage s'étalais le long de l'axe des z)
+2. la formule pour la force dans le poly est fausse c'est r_j-r_i et r_i-r_j dans (1).
