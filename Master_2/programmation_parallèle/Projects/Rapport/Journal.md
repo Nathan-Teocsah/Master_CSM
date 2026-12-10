@@ -1,0 +1,28 @@
+# Dimanche 6 décembre
+- J'ai pris connaissance du schéma et imaginé un plan d'action pour le coder en "Serial"
+- Création d'une classe "Particule" en C++ qui contiendra toutes les données nécessaire pour connaitre la position vitesse et accélération d'une particule
+- Création d'une classe "cloud_particle" qui contient l'ensemble des particules à un instant donné
+- Bug mineur dans la programmation : "Error: expression must be a modifiable lvalue" pour l'initialisation uniforme des particules dans une sphère de Rayon R.
+
+# Lundi 7 décembre
+- Le bug vient du fait que mes accesseurs renvoyaient une copie et pas une référence...
+- Je croyais que la classe vector en C++ intégrait déjà un opérateur d'addition mais apparament non.
+- Création d'une classe vect dérivée de la classe vector permettant d'éffectuer les opérations usuelles sur les vecteurs.
+- Schéma numérique codé, reste plus qu'à effectuer des test dessus et créer une fonction membre pour enregistrer les données.
+- Pourquoi n'y a t'il pas un signe moins devant la formule de l'énergie potentielle ?
+
+# Mardi 8 décembre
+- bug dans le programme, les distances maximums entre les points à l'initialisation sont de 0...
+- bug trouvé : j'ai mal initialisé mes vecteurs 3d dans ma classe vect3 par contre les distances divergent (comme s'il y avait une répulsion) :
+il semble que que le nuage de point s'étale sur l'axe des z et s'applatti dans le plan (x,y)
+- bugs trouvés : 
+1. mauvaise implémentation de l'intégrateur numérique de Verlet en vitesse (mais je ne sais toujours pas pourquoi le nuage s'étalais le long de l'axe des z) : je calculais certes toutes les nouvelle positions avant l'accélération mais je calculais ensuite une par une accélération et vitesse alors qu'il fallait calculer toutes les accélérations d'abord puis les vitesses.
+2. la formule pour la force dans le poly est fausse c'est r_j-r_i et r_i-r_j dans (1).
+
+# Mercredi 9 décembre
+- programme serial terminé et fonctionnel (l'énergie est conservée) et on a bien un effondrement à t= 1.11 environ, o observe de plus une expension après l'effondrement du nuage.
+
+# Jeudi 10 décembre
+- Structuration du code et création d'un makefile
+- Création d'une version du code compatible sans utilisation de la librairie open3d
+

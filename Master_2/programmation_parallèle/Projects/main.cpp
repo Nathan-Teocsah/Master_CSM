@@ -1,5 +1,5 @@
 #include <iostream>
-#include "particule.h"
+#include "cloud/cloud.h"
 using namespace std;
 
 //g++ *.cpp -I/usr/include/eigen3 -lOpen3D && a.out
@@ -65,17 +65,16 @@ void Diagnostic(cloud_particle& cloud){
 }
 
 int main(){
-    cloud_particle cloud(1000,1e-3);
-    //cloud.affiche();
-    for (int i=0;i<2000;i++){
+    cloud_particle cloud(500,1e-3);
+    cloud.save();
+    for (int i=0;i<10000;i++){
         cloud.update();
-        std::string title = "video/frame " + std::to_string(i) + ".png";
+
         if (i%50==0){
-            cout << cloud.rayon_rms() <<endl;
-            cloud.affiche(title);
+            cout << "\nRayon RMS : " << cloud.rayon_rms() << " --- temps : " << cloud.t() <<endl;
+            cloud.affiche_terminal();
         }
     }
-    cout << cloud.rayon_rms() <<endl;
     
     vector<vector<double>> M(3,vector<double>(2,0.0));
     MinMax(cloud, M);
@@ -83,7 +82,5 @@ int main(){
     cout << "x_min = " << M[0][0] << " x_max = " << M[0][1] <<endl;
     cout << "y_min = " << M[1][0] << " y_max = " << M[1][1] <<endl;
     cout << "z_min = " << M[2][0] << " z_max = " << M[2][1] <<endl;
-    cloud.afficher_graphique();
-    //cloud.affiche();
     
 }
