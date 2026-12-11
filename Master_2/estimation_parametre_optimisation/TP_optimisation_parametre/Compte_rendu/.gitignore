@@ -1,1 +1,6 @@
 Correction/
+*.aux
+*.log
+*.out
+*.thm
+*.toc
