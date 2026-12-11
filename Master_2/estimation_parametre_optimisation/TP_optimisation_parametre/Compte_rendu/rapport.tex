@@ -4,7 +4,7 @@
 \def\input@path{{/home/maenwe/Master_CSM/modèle_cours_latex}}
 \makeatother
 
-\usepackage{prise_de_note}
+\usepackage{rapport}
 \graphicspath{{images}}
 \begin{document}
 	\pagenumbering{gobble}
@@ -64,6 +64,93 @@
 	
 	\section{Introduction}
 	
+	L'objectif de cet exercice est d'appliquer 2 méthodes d'optimisation sans contrainte pour des cas non linéaires : la méthode de descente la plus rapide (S.D.M) et la méthode de Fletcher-Reeves, généralisation de la méthode du gradient conjugué (F.R). Nous allons appliquer ces deux méthodes pour les fonction \textit{(a)}, \textit{(b)} et \textit{(d)}
+	
+	\section{Démarche numérique}
+	
+	Nous allons chercher à minimiser une fonction $f : \R^n \to \R$ convexe d'ordre 1. Pour cela nous choisissons à chaque itération une direction de descente $d_k \in \R^n$ et un pas $\rho_k \in \R^+$ tel que :
+	\begin{equation}
+		x_{k+1} = x_k + \rho_k d_k.
+	\end{equation}
+	
+	La direction de descente est donnée, d'une part par l'opposé du gradient de $f$ en $x_k$, ie. la direction de plus grande descente, et d'autre part la direction donnée par la méthode du gradient conjugué. Ce qui va permettre d'appliquer les deux méthodes précédemment cité va d'être le choix du pas $\rho_k$ dans la direction de descente $d_k$, quel que soit la méthode choisie il va falloir résoudre ou approcher la solution de ce problème :
+	\begin{equation}
+		\rho_k = \underset{\rho \geq0}{\arg\min}\;f(x_k+\rho d_k)
+	\end{equation}
+	, deux approches on étés choisis pour déterminer ce pas :
+	\begin{enumerate}[label=\textbullet]
+		\item Calcul directe.
+		\item Méthode d'Armijo.
+	\end{enumerate}
+	La méthode d'Armijo sera détaillé dans la section \ref{sec:arjimo}.
+	
+	\section{Méthode d'Arjimo}\label{sec:arjimo}
+	La méthode d'Arjimo a pour objectif de minimiser une fonction $f$ le long d'une demie-droite donnée passant par $x \in \R^2$ le long de la direction $\vec d \in \R^2$ : $\{x + \lambda\vec d;\; \lambda \in \R^+\}$. Pour cela on se donne $m = \nabla f(x) \cdot \vec d$ et deux réel $c \in [0,\,1]$ et $\tau \in [0,\, 1]$ où $\tau$ de descente et $c$ contrôle le critère d'arrêt de la méthode. Historiquement Arjimo a utilisé $\tau = c = 0.5$. Ainsi pour $\alpha_0 = 1$ et $t = -cm$ la méthode est de la forme :
+	\begin{enumerate}
+		\item Tant que $f(x) - f(x+\alpha_j \vec d) < \alpha_j t$ effectuer l'étape 2.
+		\item $\alpha_{j+1} = \tau\alpha_j$.
+		\item Renvoi $\alpha_j$ comme la solution.
+	\end{enumerate}
+	
+	\underline{Source :} \textit{\href{https://en.wikipedia.org/wiki/Backtracking_line_search}{Backtracking line search (Wikipedia)}}	
+	
+	\newpage
+	
+	\section{Expression explicite de $\rho_k$}
+	
+	Nous allons cherche à minimiser $\varphi(\lambda) = f(x+\lambda\vec d)$. La dérivée de $\varphi$ est :
+	\begin{equation}
+		\varphi'(\lambda) = \nabla f(x+\lambda\vec d) \cdot \vec d.
+	\end{equation}
+	
+	On va chercher $\lambda \geq 0$ tel que $\varphi'(\lambda) = 0$, ie. tel que $\vec d  \cdot \nabla f(x+\lambda \vec d) = 0$. On note $\lambda^\star$ la solution d'un tel problème.
+	
+	\subsection{Fonction (a)}
+	
+	La fonction que nous allons étudier est de la forme $f(x) = x_1^2 + 6x_1x_2 + 25x_2^2 -12 x_1 -2x_2 -6$. Le gradient de $f$ est de la forme :
+	\begin{equation}
+		\nabla f(x) = \begin{bmatrix}
+			2x_1 + 6x_2-12\\
+			6x_1 + 50x_2-2
+		\end{bmatrix}
+	\end{equation}
+	
+	Ainsi $\lambda^\star = (\lambda_1,\lambda_2)$ est solution de l'équation suivante :\\
+	\begin{equation}
+			d_1[2(x_1+\lambda d_1) + 6(x_2+\lambda d_2)-12] + d_2[6(x_1+\lambda d_1) + 50(x_2+\lambda d_2)-2] = 0
+	\end{equation}
+	
+	Ce qui nous donne :\\
+	\[
+	\begin{aligned}
+		 \lambda d_1^2 +  \lambda d_2d_1 + \lambda d_1 d_2 + \lambda d_2^2 &= 2d_2+12d_1 -(2d_1 x_1 +6x_2 d_1 + 6d_2x_1 +50x_2d_2)\\
+		 \lambda \left(2d_1^2 + 6d_2d_1 + 6d_1 d_2 + 50d_2^2\right) &= 2d_2+12d_1 -(2d_1 x_1 +6x_2 d_1 + 6d_2x_1 +50x_2d_2)\\
+		 \lambda \left(2d_1^2 + 12d_2d_1 + 50d_2^2\right) &= 2d_2+12d_1 -(2d_1 x_1 +6x_2 d_1 + 6d_2x_1 +50x_2d_2)\\		 
+		 \lambda  &= \dfrac{2d_2+12d_1 -(2d_1 x_1 +6x_2 d_1 + 6d_2x_1 +50x_2d_2)}{2d_1^2 + 12d_2d_1 + 50d_2^2}
+	\end{aligned}
+	\]
+	La quantité $2d_1^2 + 12d_2d_1 + 50d_2^2$ est en effet non nul car le discriminant $\Delta = 144d_2^2 -400d_2^2 <0$.
+	
+	\subsection{Fonction (b)}
+	
+	La fonction que nous allons étudier est de la forme $f(x) = 100(x_2-x_1^2)^2+(1-x_1)^2$. Le gradient de $f$ est de la forme :
+	\begin{equation}
+		\nabla f(x) = \begin{bmatrix}
+			400x_1(x_2-x_1^2)-2(1-x_1)\\
+			200(x_2-x_1^2)
+		\end{bmatrix}
+	\end{equation}
+	
+	\subsection{Fonction (d)}
+	
+	La fonction que nous allons étudier est de la forme $f(x) = \displaystyle\sum_{k=1}^n kx_k^2 + \left(\sum_{k=1}^n x_k\right)^2$. Le gradient de $f$ est de la forme :
+	\begin{equation}
+		\nabla f(x) = \begin{bmatrix}
+			2x_1 + 2\left(\sum_{k=1}^n x_k\right)\\
+			\vdots\\
+			2nx_n + 2\left(\sum_{k=1}^n x_k\right)
+		\end{bmatrix}
+	\end{equation}
 	
 	\section{Résultats}
 	
