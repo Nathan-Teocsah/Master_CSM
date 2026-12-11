@@ -3,7 +3,17 @@
 #include <vector>
 
 
-void affiche(std::vector<double>&, int);
+template <class T>
+void affiche(const std::vector<T>& V, int n){
+    std::cout << "[ ";
+    n = (n<=V.size())? n:V.size();
+    for (int i=0;i<n-1;i++)
+        std::cout << V[i] << " ";
+    if (n<V.size())
+        std::cout << V[n-1]<<" ... ]"<<std::endl;
+    else
+        std::cout << V[n-1]<<" ]"<<std::endl;
+}
 
 template <class T>
 void affiche(const std::vector<T>& V){
