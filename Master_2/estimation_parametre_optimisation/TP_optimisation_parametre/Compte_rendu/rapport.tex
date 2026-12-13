@@ -105,7 +105,7 @@
 	
 	On va chercher $\lambda \geq 0$ tel que $\varphi'(\lambda) = 0$, ie. tel que $\vec d  \cdot \nabla f(x+\lambda \vec d) = 0$. On note $\lambda^\star$ la solution d'un tel problème.
 	
-	\subsection{Fonction (a)}
+	\subsection{Fonction (a) : quadratique}
 	
 	La fonction que nous allons étudier est de la forme $f(x) = x_1^2 + 6x_1x_2 + 25x_2^2 -12 x_1 -2x_2 -6$. Le gradient de $f$ est de la forme :
 	\begin{equation}
@@ -168,7 +168,7 @@
 	
 	
 	
-	\subsection{Fonction (b)}
+	\subsection{Fonction (b) : Rosenbrock}
 	
 	La fonction que nous allons étudier est de la forme $f(x) = 100(x_2-x_1^2)^2+(1-x_1)^2$. Le gradient de $f$ est de la forme :
 	\begin{equation}
@@ -213,7 +213,7 @@
 	
 	De plus en $(1,1)$, $f$ vaut : $f(1,1) = 0$, or $f$ est une fonction à valeurs positives, donc $x^\star = (1,1)$ est l'unique minimum global et local de cette fonction.
 	
-	\subsection{Fonction (d)}
+	\subsection{Fonction (d) : DENNI}
 	
 	La fonction que nous allons étudier est de la forme $f(x) = \displaystyle\sum_{k=1}^n kx_k^2 + \left(\sum_{k=1}^n x_k\right)^2$. Le gradient de $f$ est de la forme :
 	\begin{equation}
@@ -265,6 +265,58 @@
 	
 	
 	\section{Résultats}
+	
+	\subsection{Avec la méthode d'Arjimo}
+	
+	Pour effectuer les tests, le point de départ $x_0$ à été choisit "éloigné" de chacun des points minimisant les 3 fonctions tests : $x_0 = (150,\,-130)$.
+	
+	\begin{table}[!h]
+		\centering
+		\renewcommand{\arraystretch}{1.5}
+		\pgfplotstabletypeset[
+		sci zerofill,
+		precision=2,
+		columns/phi/.style={
+			column name=Exemple,
+			string type,
+		},
+		columns/erreur1/.style={
+			column name=Méthode,
+			string type,
+		},
+		columns/erreur2/.style={
+			column name=Itération,
+		},
+		columns/erreur3/.style={
+			column name=Temps de calcul (s.),
+		},
+		columns/erreur4/.style={
+		column name=$x^\star$,
+		string type,
+		},
+		col
+		every even row/.style={
+			before row={\rowcolor{gray!15}}
+		},
+		every head row/.style={
+			before row=\toprule,
+			after row=\midrule
+		},
+		every last row/.style={
+			after row=\bottomrule
+		},
+		]{
+			phi erreur1 erreur2 erreur3 erreur4
+			Quadratique SDM 284 0.070511 {(9.187501, -1.0625)}
+			Quadratique CGM 85 0.022335 {(9.1875, -1.0625)}
+			Rosenbrock SDM 1478 0.362526 {(0.999999, 0.999998)}
+			Rosenbrock CGM 1121 0.342338 {(0.999999 0.999999)}
+			DENNI SDM 42 0.027042 {(0, 0)}
+			DENNI CGM 60 0.056285 {(0, 0)}
+		}
+		\caption{Résultats en utilisant la méthode d'Arjimo pour déterminer $\rho_k$.}
+		\label{tab:ffm}
+	\end{table}
 	
 	\section{Conclusion}
 	

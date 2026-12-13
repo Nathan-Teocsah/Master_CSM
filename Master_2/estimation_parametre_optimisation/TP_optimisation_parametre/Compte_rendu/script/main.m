@@ -14,20 +14,24 @@ gradf = @(x) [
 ];
 
 %% SDM
+tic;
 [xSD, itSD, real_tol] = SDM(x0,f,gradf);
+temps_sdm = toc;
+tic;
 [xCG, itCG, real_tol_CG] = CGM(x0,f,gradf);
+temps_cgm = toc;
 
 fSD = f(xSD);
 fCG = f(xCG);
 
 fprintf('\n--- Fonction (a) ---\n');
 
-fprintf('SDM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f\n', ...
-    xSD(1),xSD(2),fSD,itSD,real_tol);
+fprintf('SDM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xSD(1),xSD(2),fSD,itSD,real_tol, temps_sdm);
 
 
-fprintf('CGM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f\n', ...
-    xCG(1),xCG(2),fCG,itCG,real_tol_CG);
+fprintf('CGM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xCG(1),xCG(2),fCG,itCG,real_tol_CG,temps_cgm);
 
 
 %% Fonction (b)
@@ -39,20 +43,24 @@ gradf = @(x) [
 ];
 
 %% SDM
+tic;
 [xSD, itSD, real_tol] = SDM(x0,f,gradf);
+temps_sdm = toc;
+tic;
 [xCG, itCG, real_tol_CG] = CGM(x0,f,gradf);
+temps_cgm = toc;
 
 fSD = f(xSD);
 fCG = f(xCG);
 
-fprintf('\n--- Fonction (b) ---\n');
+fprintf('\n--- Fonction (a) ---\n');
 
-fprintf('SDM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f\n', ...
-    xSD(1),xSD(2),fSD,itSD,real_tol);
+fprintf('SDM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xSD(1),xSD(2),fSD,itSD,real_tol, temps_sdm);
 
 
-fprintf('CGM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f\n', ...
-    xCG(1),xCG(2),fCG,itCG,real_tol_CG);
+fprintf('CGM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xCG(1),xCG(2),fCG,itCG,real_tol_CG,temps_cgm);
 
 
 %% Fonction (d)
@@ -68,17 +76,21 @@ itermax = 10000;
 f = @(x) DENNI(x);
 gradf = @(x) gradDENNI(x);
 
+tic;
 [xSD, itSD, real_tol] = SDM(x0,f,gradf);
+temps_sdm = toc;
+tic;
 [xCG, itCG, real_tol_CG] = CGM(x0,f,gradf);
+temps_cgm = toc;
 
 fSD = f(xSD);
 fCG = f(xCG);
 
-fprintf('\n--- Fonction (d) ---\n');
+fprintf('\n--- Fonction (a) ---\n');
 
-fprintf('SDM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f\n', ...
-    xSD(1),xSD(2),fSD,itSD,real_tol);
+fprintf('SDM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xSD(1),xSD(2),fSD,itSD,real_tol, temps_sdm);
 
 
-fprintf('CGM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f\n', ...
-    xCG(1),xCG(2),fCG,itCG,real_tol_CG);
+fprintf('CGM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xCG(1),xCG(2),fCG,itCG,real_tol_CG,temps_cgm);
