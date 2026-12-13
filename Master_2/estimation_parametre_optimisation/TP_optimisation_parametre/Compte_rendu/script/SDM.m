@@ -1,4 +1,4 @@
-function [xmin,iter,real_tol] = SDM(x0,f,gradf,tol=1e-4,nb_iter=1000)
+function [xmin,iter,real_tol] = SDM(x0,f,gradf,tol=1e-6,nb_iter=10000)
     % Initialisation
     x_k = x0;
     d_k = -gradf(x_k);
@@ -6,15 +6,7 @@ function [xmin,iter,real_tol] = SDM(x0,f,gradf,tol=1e-4,nb_iter=1000)
 
     while norm(d_k) >= tol && iter < nb_iter
         iter = iter+1;
-
-        % Methode d'Armijo
-        tau = 0.5;
-        c = 0.5;
-        rho_k = 1;
-        while f(x_k+rho_k*d_k) > f(x_k)-c*rho_k*norm(d_k)^2
-            rho_k = rho_k*tau;
-        end
-
+        rho_k = arjimo(x_k,d_k,f,gradf);
         x_k = x_k+rho_k*d_k;
         d_k = -gradf(x_k);
     end

@@ -2,7 +2,7 @@ clear;
 clc;
 
 % Points initiaux
-x0 = [-1; 1];
+x0 = [150; -130];
 
 %% Fonction (a)
 f = @(x) x(1)^2 + 6*x(1)*x(2) + ...

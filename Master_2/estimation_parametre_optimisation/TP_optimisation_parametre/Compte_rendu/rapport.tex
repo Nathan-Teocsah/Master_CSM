@@ -68,7 +68,7 @@
 	
 	\section{Démarche numérique}
 	
-	Nous allons chercher à minimiser une fonction $f : \R^n \to \R$ convexe d'ordre 1. Pour cela nous choisissons à chaque itération une direction de descente $d_k \in \R^n$ et un pas $\rho_k \in \R^+$ tel que :
+	Nous allons chercher à minimiser une fonction $f : \R^n \to \R$ d'ordre ou moins 1. Pour cela nous choisissons à chaque itération une direction de descente $d_k \in \R^n$ et un pas $\rho_k \in \R^+$ tel que :
 	\begin{equation}
 		x_{k+1} = x_k + \rho_k d_k.
 	\end{equation}
@@ -96,7 +96,7 @@
 	
 	\newpage
 	
-	\section{Expression explicite de $\rho_k$}
+	\section{Existence du minimum et expression explicite de $\rho_k$}
 	
 	Nous allons cherche à minimiser $\varphi(\lambda) = f(x+\lambda\vec d)$. La dérivée de $\varphi$ est :
 	\begin{equation}
@@ -112,10 +112,10 @@
 		\nabla f(x) = \begin{bmatrix}
 			2x_1 + 6x_2-12\\
 			6x_1 + 50x_2-2
-		\end{bmatrix}
+		\end{bmatrix}.
 	\end{equation}
 	
-	Ainsi $\lambda^\star = (\lambda_1,\lambda_2)$ est solution de l'équation suivante :\\
+	Ainsi $\lambda$ est solution de l'équation suivante pour $\vec d = (d_1,d_2)$ :\\
 	\begin{equation}
 			d_1[2(x_1+\lambda d_1) + 6(x_2+\lambda d_2)-12] + d_2[6(x_1+\lambda d_1) + 50(x_2+\lambda d_2)-2] = 0
 	\end{equation}
@@ -129,28 +129,140 @@
 		 \lambda  &= \dfrac{2d_2+12d_1 -(2d_1 x_1 +6x_2 d_1 + 6d_2x_1 +50x_2d_2)}{2d_1^2 + 12d_2d_1 + 50d_2^2}
 	\end{aligned}
 	\]
-	La quantité $2d_1^2 + 12d_2d_1 + 50d_2^2$ est en effet non nul car le discriminant $\Delta = 144d_2^2 -400d_2^2 <0$.
+	La quantité $2d_1^2 + 12d_2d_1 + 50d_2^2$ est en effet non nul car le discriminant est strictement négatif : $\Delta = 144d_2^2 -400d_2^2 <0$.
+	
+	\textbf{\underline{Existence du minimum}}
+	
+	Nous allons étudier la hessienne de $f$ :
+	\begin{equation}
+		\nabla^2 f(x) = \begin{bmatrix}
+			2 & 6\\
+			6 & 50
+		\end{bmatrix}.
+	\end{equation}
+	
+	Cette matrice est définie positive car son polynôme caractéristique est de la forme :\\ $\chi(X) = (X-2)(X-50)-36 = X^2-52X+64$ donc les valeurs propres de $\nabla^2 f(x)$ sont strictement positives : $\lambda_1 = \dfrac{52-\sqrt\Delta}{2}>0$ car $52^2 > \Delta$,et $\lambda_2 = \dfrac{52+\sqrt\Delta}{52}>0$ pour le discriminant $\Delta = 52^2 -4\times64>0$.\\
+	Ainsi $f$ est strictement convexe et possède donc un unique minimum en $x^\star = (x_1,\,x_2)$ vérifiant :
+	\[
+	\begin{aligned}
+	&\begin{bmatrix}
+		2x_1 + 6x_2-12\\
+		6x_1 + 50x_2-2
+	\end{bmatrix} = 0\\
+	\iff&\begin{cases}
+		2x_1 + 6x_2 = 12 \\
+		32x_2 = -34
+	\end{cases}\\
+	\iff&\begin{cases}
+		x_1  = 6 + 3\dfrac{17}{16} = \dfrac{147}{16} \\
+		x_2 = -\dfrac{34}{32} = - \dfrac{17}{16}
+	\end{cases}
+	\end{aligned}
+	\]
+	Donc $x^\star = (9.1875,\,-1.0625)$.
+	
+	
+	
+	
+	
+	
+	
 	
 	\subsection{Fonction (b)}
 	
 	La fonction que nous allons étudier est de la forme $f(x) = 100(x_2-x_1^2)^2+(1-x_1)^2$. Le gradient de $f$ est de la forme :
 	\begin{equation}
 		\nabla f(x) = \begin{bmatrix}
-			400x_1(x_2-x_1^2)-2(1-x_1)\\
+			-400x_1(x_2-x_1^2)-2(1-x_1)\\
 			200(x_2-x_1^2)
 		\end{bmatrix}
 	\end{equation}
+	
+	Ainsi $\lambda$ est solution de l'équation suivante pour $\vec d = (d_1,d_2)$ :\\
+	\begin{equation}
+	d_1\left[ -400(x_1+\lambda d_1)(x_2+\lambda d_2-(x_1+\lambda d_1)^2)-2(1-x_1-\lambda d_1)\right] + d_2\left[x_2+\lambda d_2-(x_1+\lambda d_1)^2\right]  = 0
+	\end{equation}
+	
+	C'est une équation polynomiale de degré 3 de la forme $P(\lambda) = 0$ :\\
+	\[
+		P(\lambda) = d_1\left[ -400(x_1+\lambda d_1)(x_2+\lambda d_2-(x_1+\lambda d_1)^2)-2(1-x_1-\lambda d_1)\right] + d_2\left[x_2+\lambda d_2-(x_1+\lambda d_1)^2\right]  
+	\]
+	
+	Une solution à ce polynôme existe car c'est un polynôme de degré 3, il s'agit donc de trouver numériquement une solution d'un tel polynôme.
+	
+	\textbf{\underline{Existence du minimum}}
+	
+	Étudions les points annulant le gradient de $f$ :
+	
+	\[
+		\begin{aligned}
+			& \begin{bmatrix}
+				-400x_1(x_2-x_1^2) - 2(1-x_1) \\
+				200(x_2-x_1^2)
+			\end{bmatrix} = 0\\
+			\iff & \begin{cases}
+				x_1 = 1\\
+				x_2 = x_1 ^2
+			\end{cases}\\
+			\iff & \begin{cases}
+			x_1 = 1\\
+			x_2 = 1
+			\end{cases}
+		\end{aligned}
+	\]
+	
+	De plus en $(1,1)$, $f$ vaut : $f(1,1) = 0$, or $f$ est une fonction à valeurs positives, donc $x^\star = (1,1)$ est l'unique minimum global et local de cette fonction.
 	
 	\subsection{Fonction (d)}
 	
 	La fonction que nous allons étudier est de la forme $f(x) = \displaystyle\sum_{k=1}^n kx_k^2 + \left(\sum_{k=1}^n x_k\right)^2$. Le gradient de $f$ est de la forme :
 	\begin{equation}
 		\nabla f(x) = \begin{bmatrix}
-			2x_1 + 2\left(\sum_{k=1}^n x_k\right)\\
+			2x_1 + 2\sum_{k=1}^n x_k\\
 			\vdots\\
-			2nx_n + 2\left(\sum_{k=1}^n x_k\right)
+			2nx_n + 2\sum_{k=1}^n x_k
 		\end{bmatrix}
 	\end{equation}
+	
+	Ainsi $\lambda$ est solution de l'équation suivante pour $\vec d = (d_1,d_2)$ :\\
+	\begin{equation}
+		\sum_{i=1}^n \left(ix_i+ S(x)+\lambda (id_i+ S(\vec d))\right) d_i = 0
+	\end{equation}
+	, où $S(x) = \displaystyle\sum_{i=1}^n x_i$.
+	Ce qui revient à écrire :
+	\[
+		\begin{aligned}
+			\lambda \sum_{i=1}^n\left(id_i+ S(\vec d)\right) d_i &= -\sum_{i=1}^n \left(ix_i+ S(x)\right)d_i\\
+			\lambda \left(\sum_{i=1}^n id_i^2+ S(\vec d)^2\right) &= -\sum_{i=1}^n \left(ix_i+ S(x)\right)d_i\\
+			\lambda &= -\dfrac{\displaystyle\sum_{i=1}^n \left(ix_i+ S(x)\right)d_i}{\displaystyle\sum_{i=1}^n id_i^2+ S(\vec d)^2}\\
+		\end{aligned}
+	\]
+	Il est possible de diviser par $\displaystyle\sum_{i=1}^n id_i^2+ S(\vec d)^2$ si et seulement si, $\vec d$ est non nul. De plus, si $\vec d = 0$ alors $\lambda = 0$ convient.
+	
+	\textbf{\underline{Existence du minimum}}
+	
+	Etudions la hessienne de $f$ :
+	\begin{equation}
+		\nabla^2 f(x) = \begin{bmatrix}
+			4 & 2 & 2 & \cdots & 2\\
+			2 & 4 & 2 & \cdots  & 2\\
+			\vdots &  & \ddots &  & \vdots\\
+			\vdots & & & \ddots & 2 \\
+			2 & \cdots & \cdots  & 2 & 4
+		\end{bmatrix} = 2(J+I)
+	\end{equation}
+	,où $J$ est la matrice remplie de 1 et $I$ la matrice identité.
+	
+	$J$ possède deux valeurs propres : 0 et $n$ d'espace propre respectif, $V = \left\{t\begin{bmatrix}
+		1\\
+		\vdots\\
+		1
+	\end{bmatrix};\, t \in \R\right\}$ et l'orthogonal de $V$ noté $V^\perp$. Ainsi pour $v \in V$, $2(I+J)v = 2(n+1)v$ et pour $v \in V^\perp$, $2(I+J)v = 2n v$. Donc $2n$ et $2(n+1)$ sont les valeurs propres de $\nabla^2 f$, donc c'est une matrice symétrique définie positive.\\
+	
+	Ainsi $f$ est une fonction strictement convexe et possède un minimum global en $x^\star = 0$ car $f$ est positive sur $\R^n$ et $f$ s'annule en 0.
+	
+	
+	
 	
 	\section{Résultats}
 	
