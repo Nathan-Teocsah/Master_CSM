@@ -13,25 +13,38 @@ gradf = @(x) [
     6*x(1)+50*x(2)-2
 ];
 
-%% SDM
+
+
+fprintf('\n--- Fonction (a) ---\n');
+%% arjimo
 tic;
 [xSD, itSD, real_tol] = SDM(x0,f,gradf);
 temps_sdm = toc;
 tic;
 [xCG, itCG, real_tol_CG] = CGM(x0,f,gradf);
 temps_cgm = toc;
-
 fSD = f(xSD);
 fCG = f(xCG);
-
-fprintf('\n--- Fonction (a) ---\n');
-
+fprintf('---> Arjimo\n');
 fprintf('SDM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
     xSD(1),xSD(2),fSD,itSD,real_tol, temps_sdm);
-
-
 fprintf('CGM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
     xCG(1),xCG(2),fCG,itCG,real_tol_CG,temps_cgm);
+%% quadratique
+tic;
+[xSD, itSD, real_tol] = SDM(x0,f,gradf,"quadratique");
+temps_sdm = toc;
+tic;
+[xCG, itCG, real_tol_CG] = CGM(x0,f,gradf,"quadratique");
+temps_cgm = toc;
+fSD = f(xSD);
+fCG = f(xCG);
+fprintf('---> Explicite\n');
+fprintf('SDM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xSD(1),xSD(2),fSD,itSD,real_tol, temps_sdm);
+fprintf('CGM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xCG(1),xCG(2),fCG,itCG,real_tol_CG,temps_cgm);
+
 
 
 %% Fonction (b)
@@ -43,35 +56,75 @@ gradf = @(x) [
 ];
 
 %% SDM
+fprintf('\n--- Fonction (b) ---\n');
+%% arjimo
 tic;
 [xSD, itSD, real_tol] = SDM(x0,f,gradf);
 temps_sdm = toc;
 tic;
 [xCG, itCG, real_tol_CG] = CGM(x0,f,gradf);
 temps_cgm = toc;
-
 fSD = f(xSD);
 fCG = f(xCG);
-
-fprintf('\n--- Fonction (a) ---\n');
-
+fprintf('---> Arjimo\n');
 fprintf('SDM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
     xSD(1),xSD(2),fSD,itSD,real_tol, temps_sdm);
-
-
+fprintf('CGM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xCG(1),xCG(2),fCG,itCG,real_tol_CG,temps_cgm);
+%% rosenbrock
+tic;
+[xSD, itSD, real_tol] = SDM(x0,f,gradf,"rosenbrock");
+temps_sdm = toc;
+tic;
+[xCG, itCG, real_tol_CG] = CGM(x0,f,gradf,"rosenbrock");
+temps_cgm = toc;
+fSD = f(xSD);
+fCG = f(xCG);
+fprintf('---> Explicite\n');
+fprintf('SDM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xSD(1),xSD(2),fSD,itSD,real_tol, temps_sdm);
 fprintf('CGM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
     xCG(1),xCG(2),fCG,itCG,real_tol_CG,temps_cgm);
 
 
 %% Fonction (d)
 
-%% SDM
+f = @(x) DENNI(x);
+gradf = @(x) gradDENNI(x);
+fprintf('\n--- Fonction (d)-2D ---\n');
+%% arjimo
+tic;
+[xSD, itSD, real_tol] = SDM(x0,f,gradf);
+temps_sdm = toc;
+tic;
+[xCG, itCG, real_tol_CG] = CGM(x0,f,gradf);
+temps_cgm = toc;
+fSD = f(xSD);
+fCG = f(xCG);
+fprintf('---> Arjimo\n');
+fprintf('SDM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xSD(1),xSD(2),fSD,itSD,real_tol, temps_sdm);
+fprintf('CGM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xCG(1),xCG(2),fCG,itCG,real_tol_CG,temps_cgm);
+%% Denni
+tic;
+[xSD, itSD, real_tol] = SDM(x0,f,gradf,"denni");
+temps_sdm = toc;
+tic;
+[xCG, itCG, real_tol_CG] = CGM(x0,f,gradf,"denni");
+temps_cgm = toc;
+fSD = f(xSD);
+fCG = f(xCG);
+fprintf('---> Explicite\n');
+fprintf('SDM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xSD(1),xSD(2),fSD,itSD,real_tol, temps_sdm);
+fprintf('CGM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xCG(1),xCG(2),fCG,itCG,real_tol_CG,temps_cgm);
 
-n = 10;
-x0 = 2*ones(n,1);
 
-prec = 1e-8;
-itermax = 10000;
+%% Fonction (d) 10d
+
+x0 = [150; -130; 300; 500; 800; 150; -130; 300; 500; 800];
 
 f = @(x) DENNI(x);
 gradf = @(x) gradDENNI(x);
@@ -86,11 +139,36 @@ temps_cgm = toc;
 fSD = f(xSD);
 fCG = f(xCG);
 
-fprintf('\n--- Fonction (a) ---\n');
+fprintf('\n--- Fonction (d)-10D ---\n');
+%% arjimo
+tic;
+[xSD, itSD, real_tol] = SDM(x0,f,gradf);
+temps_sdm = toc;
+tic;
+[xCG, itCG, real_tol_CG] = CGM(x0,f,gradf);
+temps_cgm = toc;
+fSD = f(xSD);
+fCG = f(xCG);
+fprintf('---> Arjimo\n');
+fprintf('SDM : x = [%f %f %f %f %f %f %f %f %f %f],\n f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n\n', ...
+    xSD(1),xSD(2),xSD(3),xSD(4),xSD(5),xSD(6),xSD(7),xSD(8),xSD(9),xSD(10),fSD,itSD,real_tol, temps_sdm);
+fprintf('CGM : x = [%f %f %f %f %f %f %f %f %f %f],\n f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xCG(1),xCG(2),xCG(3),xCG(4),xCG(5),xCG(6),xCG(7),xCG(8),xCG(9),xCG(10),fCG,itCG,real_tol_CG,temps_cgm);
 
-fprintf('SDM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
-    xSD(1),xSD(2),fSD,itSD,real_tol, temps_sdm);
+%% Denni
+tic;
+[xSD, itSD, real_tol] = SDM(x0,f,gradf,"denni");
+temps_sdm = toc;
+tic;
+[xCG, itCG, real_tol_CG] = CGM(x0,f,gradf,"denni");
+temps_cgm = toc;
+fSD = f(xSD);
+fCG = f(xCG);
+fprintf('---> Explicite\n');
+fprintf('SDM : x = [%f %f %f %f %f %f %f %f %f %f],\n f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n\n', ...
+    xSD(1),xSD(2),xSD(3),xSD(4),xSD(5),xSD(6),xSD(7),xSD(8),xSD(9),xSD(10),fSD,itSD,real_tol, temps_sdm);
+fprintf('CGM : x = [%f %f %f %f %f %f %f %f %f %f],\n f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
+    xCG(1),xCG(2),xCG(3),xCG(4),xCG(5),xCG(6),xCG(7),xCG(8),xCG(9),xCG(10),fCG,itCG,real_tol_CG,temps_cgm);
 
 
-fprintf('CGM : x = [%f %f], f(x) = %f, iter = %d, real_tol = %f, temps = %.6f\n', ...
-    xCG(1),xCG(2),fCG,itCG,real_tol_CG,temps_cgm);
+

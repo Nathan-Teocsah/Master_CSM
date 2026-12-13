@@ -179,14 +179,34 @@
 	\end{equation}
 	
 	Ainsi $\lambda$ est solution de l'équation suivante pour $\vec d = (d_1,d_2)$ :\\
-	\begin{equation}
-	d_1\left[ -400(x_1+\lambda d_1)(x_2+\lambda d_2-(x_1+\lambda d_1)^2)-2(1-x_1-\lambda d_1)\right] + d_2\left[x_2+\lambda d_2-(x_1+\lambda d_1)^2\right]  = 0
-	\end{equation}
-	
-	C'est une équation polynomiale de degré 3 de la forme $P(\lambda) = 0$ :\\
 	\[
-		P(\lambda) = d_1\left[ -400(x_1+\lambda d_1)(x_2+\lambda d_2-(x_1+\lambda d_1)^2)-2(1-x_1-\lambda d_1)\right] + d_2\left[x_2+\lambda d_2-(x_1+\lambda d_1)^2\right]  
+	d_1\left[ -400(x_1+\lambda d_1)(x_2+\lambda d_2-(x_1+\lambda d_1)^2)-2(1-x_1-\lambda d_1)\right] + 200d_2\left[x_2+\lambda d_2-(x_1+\lambda d_1)^2\right]  = 0
 	\]
+	
+	C'est une équation polynomiale de degré au plus 3 de la forme $P(\lambda) = 0$ :	
+	\[
+	\begin{aligned}
+		P(\lambda) &= &&d_1\left[ -400(x_1+\lambda d_1)(x_2+\lambda d_2-(x_1+\lambda d_1)^2)-2(1-x_1-\lambda d_1)\right] + 200d_2\left[x_2+\lambda d_2-(x_1+\lambda d_1)^2\right] \\
+		 &= &&d_1\left[ -400(x_1+\lambda d_1)(x_2-x_1^2+ (d_2-2d_1x_1)\lambda - d_1^2\lambda^2 )-2+2x_1+2\lambda d_1)\right]\\
+		 &&& + 200d_2\left[x_2-x_1^2+ (d_2-2d_1x_1)\lambda - d_1^2\lambda^2 \right] \\
+		 &= &&d_1\left[ -400(x_1+\lambda d_1)(A+ \lambda B + \lambda^2 C)-2+2x_1+2\lambda d_1)\right] + 200d_2\left[A + \lambda B+\lambda^2 C\right]\\
+		 &= &&200d_2A-d_1(400x_1A+2-2x_1)+ \left(d_1(-400x_1B-400d_1A+2d_1)+200d_2B\right)\lambda \\
+		 &&&+\left(-400d_1(x_1C+Bd_1)+200d_2C\right)\lambda^2 -400 Cd_1^2 \lambda^3
+	\end{aligned} 
+	\]
+	, où $A = x_2-x_1^2$, $B = d_2-2d_1x_1$ et $C = -d_1^2$. Ainsi en posant :
+	\[
+		\begin{cases}
+			a = 200d_2A-d_1(400x_1A+2-2x_1)\\
+			b = d_1(-400x_1B-400d_1A+2d_1)+200d_2B\\
+			c = -400d_1(x_1C+Bd_1)+200d_2C\\
+			d = -400 Cd_1^2 
+		\end{cases}
+	\]
+	on a :
+	\begin{equation}
+		P(\lambda) = a + b \lambda + c \lambda^2 + d \lambda^3.
+	\end{equation}
 	
 	Une solution à ce polynôme existe car c'est un polynôme de degré 3, il s'agit donc de trouver numériquement une solution d'un tel polynôme.
 	
@@ -233,10 +253,13 @@
 	\[
 		\begin{aligned}
 			\lambda \sum_{i=1}^n\left(id_i+ S(\vec d)\right) d_i &= -\sum_{i=1}^n \left(ix_i+ S(x)\right)d_i\\
-			\lambda \left(\sum_{i=1}^n id_i^2+ S(\vec d)^2\right) &= -\sum_{i=1}^n \left(ix_i+ S(x)\right)d_i\\
-			\lambda &= -\dfrac{\displaystyle\sum_{i=1}^n \left(ix_i+ S(x)\right)d_i}{\displaystyle\sum_{i=1}^n id_i^2+ S(\vec d)^2}\\
+			\lambda \left(\sum_{i=1}^n id_i^2+ S(\vec d)^2\right) &= -\sum_{i=1}^n ix_id_i+ S(x)S(\vec d)\\
+			\lambda &= -\dfrac{\displaystyle\sum_{i=1}^n ix_id_i+ S(x)S(\vec d)}{\displaystyle\sum_{i=1}^n id_i^2+ S(\vec d)^2}\\
 		\end{aligned}
 	\]
+	
+	\vspace{-.5cm}
+	
 	Il est possible de diviser par $\displaystyle\sum_{i=1}^n id_i^2+ S(\vec d)^2$ si et seulement si, $\vec d$ est non nul. De plus, si $\vec d = 0$ alors $\lambda = 0$ convient.
 	
 	\textbf{\underline{Existence du minimum}}
@@ -245,13 +268,13 @@
 	\begin{equation}
 		\nabla^2 f(x) = \begin{bmatrix}
 			4 & 2 & 2 & \cdots & 2\\
-			2 & 4 & 2 & \cdots  & 2\\
+			2 & 6 & 2 & \cdots  & 2\\
 			\vdots &  & \ddots &  & \vdots\\
 			\vdots & & & \ddots & 2 \\
-			2 & \cdots & \cdots  & 2 & 4
+			2 & \cdots & \cdots  & 2 & 2(n+1)
 		\end{bmatrix} = 2(J+I)
 	\end{equation}
-	,où $J$ est la matrice remplie de 1 et $I$ la matrice identité.
+	,où $J$ est la matrice remplie de 1 et $D = \mathrm{diag}(1,\ldots,n)$.
 	
 	$J$ possède deux valeurs propres : 0 et $n$ d'espace propre respectif, $V = \left\{t\begin{bmatrix}
 		1\\
@@ -261,20 +284,25 @@
 	
 	Ainsi $f$ est une fonction strictement convexe et possède un minimum global en $x^\star = 0$ car $f$ est positive sur $\R^n$ et $f$ s'annule en 0.
 	
-	
+	\vspace{-.5cm}
 	
 	
 	\section{Résultats}
+	\vspace{-.5cm}
 	
 	\subsection{Avec la méthode d'Arjimo}
 	
-	Pour effectuer les tests, le point de départ $x_0$ à été choisit "éloigné" de chacun des points minimisant les 3 fonctions tests : $x_0 = (150,\,-130)$.
+	Pour effectuer les tests, le point de départ $x_0$ à été choisit "éloigné" de chacun des points minimisant les 3 fonctions tests : $x_0 = (150,\,-130)$ et $x_0 = (150,\, -130,\, 300,\, 500,\, 800,\, 150,\, -130,\, 300,\, 500,\, 800)$ pour la fonction test DENNI en 10 dimensions. De plus la tolérance à été choisie à $10^{-6}$.
+	
+	Les paramètres de la méthodes d'Arjimo ont étés fixés à $c = \tau = 0.5$.
 	
 	\begin{table}[!h]
 		\centering
 		\renewcommand{\arraystretch}{1.5}
+		
 		\pgfplotstabletypeset[
-		sci zerofill,
+		col sep=space,
+		columns={phi,erreur1,erreur2,erreur3,erreur4},
 		precision=2,
 		columns/phi/.style={
 			column name=Exemple,
@@ -285,16 +313,15 @@
 			string type,
 		},
 		columns/erreur2/.style={
-			column name=Itération,
+			column name=Itérations,
 		},
 		columns/erreur3/.style={
-			column name=Temps de calcul (s.),
+			column name=Temps de calcul (s),
 		},
 		columns/erreur4/.style={
-		column name=$x^\star$,
-		string type,
+			column name=$x^\star$,
+			string type,
 		},
-		col
 		every even row/.style={
 			before row={\rowcolor{gray!15}}
 		},
@@ -308,17 +335,97 @@
 		]{
 			phi erreur1 erreur2 erreur3 erreur4
 			Quadratique SDM 284 0.070511 {(9.187501, -1.0625)}
-			Quadratique CGM 85 0.022335 {(9.1875, -1.0625)}
+			Quadratique CGM 40 0.009520 {(9.1875, -1.0625)}
 			Rosenbrock SDM 1478 0.362526 {(0.999999, 0.999998)}
-			Rosenbrock CGM 1121 0.342338 {(0.999999 0.999999)}
-			DENNI SDM 42 0.027042 {(0, 0)}
-			DENNI CGM 60 0.056285 {(0, 0)}
+			Rosenbrock CGM 111 0.033512 {(0.999999, 0.999999)}
+			DENNI-2D SDM 22 0.005751 {(0, 0)}
+			DENNI-2D CGM 23 0.007641 {(0, 0)}
+			DENNI-10D SDM 54 0.033314 {(0,...,0)}
+			DENNI-10D CGM 108 0.087271 {(0,...,0)}
 		}
-		\caption{Résultats en utilisant la méthode d'Arjimo pour déterminer $\rho_k$.}
+		
+		\caption{Résultats en utilisant la méthode d'Armijo pour déterminer $\rho_k$.}
 		\label{tab:ffm}
 	\end{table}
 	
+	On constate que pour les deux premières fonctions tests, la méthode CGM est plus efficace, pour la première fonction test, le nombre d'itération pour SDM est plus du double de celle de CGM, pour la deuxième fonction test on observe de nouveau une différence significative, mais le nombre d'itération à quant à lui plus que doubler pour les deux méthodes, cela peut s'interpréter par le fait que la fonction de Rosenbrock (deuxième fonction test) à la particularité géométrie d'avoir une très forte variation près du point minimum, ce qui se constate par la présence d'une "vallée" très étroite au voisinage de 0.
+	\par Pour la dernière fonction test on observe une différence non significative autant en temps de calcul qu'en nombre d'itération pour la méthode CGM ou SDM en 2 dimensions. Cependant une différence significative peut-être constatée lorsque l'on passe en dimension 10, cette fois la méthode SDM est significativement plus rapide que la méthode CGM.
+	
+	\begin{rmq}
+		En faisant diminuer $\tau$ ou $c$ il a pu être constater une augmentation significative du nombre d'itérations pour chacune des méthodes et des fonctions tests. Ainsi il est important de constater que le choix de $c$ et $\tau$ est d'une grande importance quant à la performance des méthodes mettant en oeuvre la méthode d'Arjimo.
+	\end{rmq}
+	
+	\subsection{En utilisant l'expression exacte de $\rho_k$}
+	
+	Les paramètres choisis sont les mêmes que lorsque l'on calcul $\rho_k$ à l'aide de la méthode d'Arjimo.
+	
+	\begin{table}[!h]
+		\centering
+		\renewcommand{\arraystretch}{1.5}
+		
+		\pgfplotstabletypeset[
+		col sep=space,
+		columns={phi,erreur1,erreur2,erreur3,erreur4},
+		precision=2,
+		columns/phi/.style={
+			column name=Exemple,
+			string type,
+		},
+		columns/erreur1/.style={
+			column name=Méthode,
+			string type,
+		},
+		columns/erreur2/.style={
+			column name=Itérations,
+		},
+		columns/erreur3/.style={
+			column name=Temps de calcul (s),
+		},
+		columns/erreur4/.style={
+			column name=$x^\star$,
+			string type,
+		},
+		every even row/.style={
+			before row={\rowcolor{gray!15}}
+		},
+		every head row/.style={
+			before row=\toprule,
+			after row=\midrule
+		},
+		every last row/.style={
+			after row=\bottomrule
+		},
+		]{
+			phi erreur1 erreur2 erreur3 erreur4
+			Quadratique SDM 15 0.000833 {(9.1875, -1.0625)}
+			Quadratique CGM 2 0.000215 {(9.1875, -1.0625)}
+			Rosenbrock SDM 9741 2.403463 {(0.999999, 0.999998)}
+			Rosenbrock CGM 25 0.006626 {(1.000000, 0.999999)}
+			DENNI-2D SDM 19 0.001895 {(0, 0)}
+			DENNI-2D CGM 2 0.000260 {(0, 0)}
+			DENNI-10D SDM 111 0.025688 {(0,...,0)}
+			DENNI-10D CGM 10 0.002475 {(0,...,0)}
+		}
+		
+		\caption{Résultats en utilisant l'expression exacte de $\rho_k$.}
+	\end{table}
+	
+	On observe une différence significative entre les deux méthodes, et cette fois, la méthode CGM est toujours au moins 5 fois plus rapide autant en temps de calcul qu'en nombre d'itération par rapport à SGM sur toutes les fonctions tests. On peut remarquer quelque chose de surprenant, c'est l'explosion (plus du double) du nombre d'itération pour la méthode SDM lorsque l'on calcul de manière exacte $\rho_k$ pour la fonction de Rosenbrock par rapport à lorsque l'on calcul $\rho_k$ à l'aide de la méthode d'Arjimo, cela nous montre que calculer explicitement $\rho_k$ ne fournit pas toujours de meilleurs résultats, mais je ne suis pas capable de l'expliquer.
+	
 	\section{Conclusion}
 	
+	Ce TP a permis de comparer deux méthodes de descente sans contrainte, la méthode de plus forte pente (SDM) et la méthode de Fletcher-Reeves (CGM), sur trois fonctions tests : une quadratique, la fonction de Rosenbrock et la fonction DENNI (en dimensions 2 et 10). Deux stratégies de choix du pas $\rho_k$ ont été testées : la méthode d'Armijo et le calcul exact du pas optimal.
+	
+	Toutes les méthodes convergent vers le minimum attendu ($x^\star = (9.1875,\,-1.0625)$ pour la fonction quadratique, $(1,1)$ pour Rosenbrock et $0$ pour DENNI), ce qui valide les implémentations. Les performances diffèrent en revanche fortement selon la méthode et le choix du pas.
+	
+	\begin{itemize}
+		\item \textbf{Avec le pas exact}, la méthode CGM est nettement supérieure à SDM sur toutes les fonctions tests. Sur les fonctions quadratiques (quadratique et DENNI), elle converge en autant d'itérations que la dimension du problème ($2$ en dimension $2$, $10$ en dimension $10$), ce qui est la propriété de terminaison finie du gradient conjugué. Sur Rosenbrock, elle converge en $25$ itérations contre $9741$ pour SDM.
+		\item \textbf{Avec la méthode d'Armijo}, l'avantage de CGM est beaucoup moins net : elle reste meilleure sur la quadratique et sur Rosenbrock, mais elle est plus lente que SDM sur DENNI-10D ($108$ contre $54$ itérations). Un pas approché ne garantit plus la conjugaison des directions successives, et la méthode perd ses propriétés théoriques.
+		\item \textbf{Le calcul exact du pas} est donc très avantageux pour CGM, mais il n'est pas toujours préférable pour SDM : sur Rosenbrock, SDM demande $9741$ itérations avec le pas exact contre $1478$ avec Armijo.
+	\end{itemize}
+	
+	Ce dernier résultat peut s'expliquer par la géométrie de la fonction de Rosenbrock. Avec un pas exact, deux directions de descente consécutives sont orthogonales, ce qui provoque un mouvement en zigzag très lent dans la vallée étroite et courbée de la fonction. Le conditionnement de la hessienne en $(1,1)$ est de l'ordre de $2500$, et la vitesse de convergence de SDM se dégrade avec ce conditionnement. Un pas approché brise cette orthogonalité parfaite et peut donc, selon la fonction, converger plus vite. À l'inverse, la méthode CGM dépend de la racine du conditionnement et non du conditionnement lui-même, ce qui explique son avantage marqué sur ce cas.
+	
+	Enfin, le choix des paramètres d'Armijo ($c$ et $\tau$) influence fortement le nombre 
 	
 \end{document}
