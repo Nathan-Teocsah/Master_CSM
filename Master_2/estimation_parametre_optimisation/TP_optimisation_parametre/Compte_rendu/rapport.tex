@@ -272,15 +272,17 @@
 			\vdots &  & \ddots &  & \vdots\\
 			\vdots & & & \ddots & 2 \\
 			2 & \cdots & \cdots  & 2 & 2(n+1)
-		\end{bmatrix} = 2(J+I)
+		\end{bmatrix} = 2(J+D)
 	\end{equation}
-	,où $J$ est la matrice remplie de 1 et $D = \mathrm{diag}(1,\ldots,n)$.
+	,où $J$ est la matrice remplie de 1 et $D$ une matrice diagonale de la forme $D = \mathrm{diag}(1,\ldots,n)$.
 	
-	$J$ possède deux valeurs propres : 0 et $n$ d'espace propre respectif, $V = \left\{t\begin{bmatrix}
+	
+	
+	$J$ possède deux valeurs propres : $n$ et 0 d'espace propre respectif, $V = \left\{t\begin{bmatrix}
 		1\\
 		\vdots\\
 		1
-	\end{bmatrix};\, t \in \R\right\}$ et l'orthogonal de $V$ noté $V^\perp$. Ainsi pour $v \in V$, $2(I+J)v = 2(n+1)v$ et pour $v \in V^\perp$, $2(I+J)v = 2n v$. Donc $2n$ et $2(n+1)$ sont les valeurs propres de $\nabla^2 f$, donc c'est une matrice symétrique définie positive.\\
+	\end{bmatrix};\, t \in \R\right\}$ et l'orthogonal de $V$ noté $V^\perp$. Ainsi $J$ est semi-définie positive. De plus $D$ est définie positive donc $2(J+D)$ est définie positive : pour tout $v \in \R^n$, $2(J+D)v \cdot v = 2Jv \cdot v + 2Dv\cdot v > 0$.
 	
 	Ainsi $f$ est une fonction strictement convexe et possède un minimum global en $x^\star = 0$ car $f$ est positive sur $\R^n$ et $f$ s'annule en 0.
 	
@@ -414,7 +416,7 @@
 	
 	\section{Conclusion}
 	
-	Ce TP a permis de comparer deux méthodes de descente sans contrainte, la méthode de plus forte pente (SDM) et la méthode de Fletcher-Reeves (CGM), sur trois fonctions tests : une quadratique, la fonction de Rosenbrock et la fonction DENNI (en dimensions 2 et 10). Deux stratégies de choix du pas $\rho_k$ ont été testées : la méthode d'Armijo et le calcul exact du pas optimal.
+	Cet exercice a permis de comparer deux méthodes de descente sans contrainte, la méthode de plus forte pente (SDM) et la méthode de Fletcher-Reeves (CGM), sur trois fonctions tests : une quadratique, la fonction de Rosenbrock et la fonction DENNI (en dimensions 2 et 10). Deux stratégies de choix du pas $\rho_k$ ont été testées : la méthode d'Armijo et le calcul exact du pas optimal.
 	
 	Toutes les méthodes convergent vers le minimum attendu ($x^\star = (9.1875,\,-1.0625)$ pour la fonction quadratique, $(1,1)$ pour Rosenbrock et $0$ pour DENNI), ce qui valide les implémentations. Les performances diffèrent en revanche fortement selon la méthode et le choix du pas.
 	
@@ -426,6 +428,6 @@
 	
 	Ce dernier résultat peut s'expliquer par la géométrie de la fonction de Rosenbrock. Avec un pas exact, deux directions de descente consécutives sont orthogonales, ce qui provoque un mouvement en zigzag très lent dans la vallée étroite et courbée de la fonction. Le conditionnement de la hessienne en $(1,1)$ est de l'ordre de $2500$, et la vitesse de convergence de SDM se dégrade avec ce conditionnement. Un pas approché brise cette orthogonalité parfaite et peut donc, selon la fonction, converger plus vite. À l'inverse, la méthode CGM dépend de la racine du conditionnement et non du conditionnement lui-même, ce qui explique son avantage marqué sur ce cas.
 	
-	Enfin, le choix des paramètres d'Armijo ($c$ et $\tau$) influence fortement le nombre 
+	Enfin, le choix des paramètres d'Armijo ($c$ et $\tau$) influence fortement le nombre d'itérations, ce qui montre l'importance d'être capable de choisir de la bonne manière $c$ et $\tau$.
 	
 \end{document}
