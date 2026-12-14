@@ -2,7 +2,7 @@ kappa = 1e-6;
 w = 50; # largeur du "dyke"
 
 tmin = 0
-tmax = 2*365.25*24*3600 # 7 jours
+tmax = 50*365.25*24*3600 # 7 jours
 
 xmin = -50
 xmax = 50

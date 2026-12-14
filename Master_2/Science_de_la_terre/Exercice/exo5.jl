@@ -1,5 +1,5 @@
-kappa_0 = 1e-6;
-kappa_1 = 0.1*kappa_0;
+k_0 = 1e-6;
+k_1 = 0.1*k_0;
 w = 50; # largeur du "dyke"
 
 tmin = 0
@@ -41,9 +41,9 @@ T0[n_max+1:end] .= Trock
 n_min = round(Int, (xmin_kappa-xmin)/dx)
 n_max = round(Int, (xmax_kappa-xmin)/dx)
 
-kappa[n_min:n_max] .= kappa_1
-kappa[1:n_min-1] .= kappa_0
-kappa[n_max+1:end] .= kappa_0
+kappa[n_min:n_max] .= k_1
+kappa[1:n_min-1] .= k_0
+kappa[n_max+1:end] .= k_0
 
 #Sous-diagonale
 I = collect(2:1:length(x))
@@ -93,7 +93,7 @@ vline!([xdebut], color=:red, linestyle=:dash, linewidth=2, label="magma")
 vline!([xfin], color=:red, linestyle=:dash, linewidth=2,label=false)
 
 
-vline!([xmin_kappa], color=:green, linestyle=:dash, linewidth=2, label="kappa_1")
+vline!([xmin_kappa], color=:green, linestyle=:dash, linewidth=2, label="k_1")
 vline!([xmax_kappa], color=:green, linestyle=:dash, linewidth=2,label=false)
 
 #=

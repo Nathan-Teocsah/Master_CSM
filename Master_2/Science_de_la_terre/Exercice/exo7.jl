@@ -1,17 +1,19 @@
-k_0 = 2;
-k_1 = 0.1*k_0;
+cond_initiale = "gauss"; # "gauss" pour une gausienne et "carre" pour un carre
+
+k_0 = 0.001;
+k_1 = 0.001*k_0;
 w = 25; # largeur du "dyke"
 
 tmin = 0
-tmax = 2*365.25*24*3600 # 7 jours
+tmax = 30*24*3600 
 
-xmin = -50
-xmax = 50
+xmin = -250
+xmax = 250
 ymin = xmin
 ymax = xmax
 
-xmin_kappa = 30
-xmax_kappa = 40
+xmin_kappa = 50
+xmax_kappa = 175
 ymin_kappa = xmin_kappa
 ymax_kappa = xmax_kappa
 
@@ -19,8 +21,12 @@ Nx = 100
 Ny = 100
 Nt = 200
 
+# Température si condition initiale = "carre"
 Tmagma = 1200
 Trock = 300
+# Température si condition initiale = "gauss"
+Tmax = 800
+sigma = 100;
 
 dt = (tmax-tmin)/Nt
 dx = (xmax-xmin)/(Nx-1)
@@ -53,28 +59,40 @@ end
 
 T0 = zeros(N)
 
-xdebut = (xmax-xmin-w)/2 + xmin
-xfin = xdebut + w
+if (cond_initiale == "carre")
+    xdebut = (xmax-xmin-w)/2 + xmin
+    xfin = xdebut + w
 
-ydebut = (ymax-ymin-w)/2 + ymin
-yfin = ydebut + w
+    ydebut = (ymax-ymin-w)/2 + ymin
+    yfin = ydebut + w
 
-nx_min = round(Int, (xdebut-xmin)/dx)
-nx_max = round(Int, (xfin-xmin)/dx)
+    nx_min = round(Int, (xdebut-xmin)/dx)
+    nx_max = round(Int, (xfin-xmin)/dx)
 
-ny_min = round(Int, (ydebut-ymin)/dy)
-ny_max = round(Int, (yfin-ymin)/dy)
+    ny_min = round(Int, (ydebut-ymin)/dy)
+    ny_max = round(Int, (yfin-ymin)/dy)
 
-for i=1:1:Nx
-    for j=1:1:Ny
-        local k = num(i,j)
-        if (i >= nx_min) && (i<= nx_max) && (j >= ny_min) && (j<= ny_max)
-            T0[k] = Tmagma
-        else
-            T0[k] = Trock
+    for i=1:1:Nx
+        for j=1:1:Ny
+            local k = num(i,j)
+            if (i >= nx_min) && (i<= nx_max) && (j >= ny_min) && (j<= ny_max)
+                T0[k] = Tmagma
+            else
+                T0[k] = Trock
+            end
+        end
+    end
+else
+    for i=1:1:Nx
+        for j=1:1:Ny
+            local k = num(i,j)
+            local x = i*dx + xmin;
+            local y = j*dy + ymin;
+            T0[k] = Tmax*exp(-(x^2+y^2)/sigma^2);
         end
     end
 end
+
 
 #remplissage de kappa et alpha
 
@@ -185,16 +203,17 @@ end
 
 using Plots
 
-t = tmax
+t = tmax;
 
-Temp = zeros(Nx,Ny)
-ind_t = round(Int,(t-tmin)/dt)+1
+Temp = zeros(Nx,Ny);
+ind_t = round(Int,(t-tmin)/dt)+1;
 for k in 1:N
-    (i,j) = ind(k)
+    (i,j) = ind(k);
     Temp[i,j] = T[ind_t,k]
 end
 
 print("Succès !")
+print("\nAffichage de la température à : ",t/(24*3600)," jours.\n")
 
 heatmap(
     x ,
