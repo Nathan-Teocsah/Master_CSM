@@ -9,11 +9,11 @@
     void carreR(float&);
 
     class Point{
-        public:
-            Point(float,float);
-            void affiche();
-            ~ Point(){ std::cout << " destruction d ' un point : " << this << std::endl ;}
         private:
             float xP,yP;
+        public:
+            Point(float x=1,float y=2);
+            void affiche();
+            ~ Point(){ std::cout << " destruction d ' un point : " << this << std::endl ;}
     };
 #endif
