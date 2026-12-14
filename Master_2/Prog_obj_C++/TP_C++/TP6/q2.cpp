@@ -14,5 +14,6 @@ int main(){
         A.push_back(*iss);
         iss++;
     }
+    cout << endl;
     affiche(A);
 }
