@@ -29,8 +29,8 @@ class vect3:public std::array<double,3>{
     public:
         vect3();
         vect3(const double);
-        vect3(const vect3&);
-        vect3(const array<double,3>&);
+        //vect3(const vect3&);
+        //vect3(const array<double,3>&);
 
         vect3 operator+(const vect3&) const;
         vect3 operator-(const vect3&) const;

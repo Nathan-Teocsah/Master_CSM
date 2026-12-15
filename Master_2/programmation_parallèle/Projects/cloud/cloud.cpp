@@ -18,7 +18,9 @@ cloud_particle::cloud_particle():cloud(vector<particule>(1)),
                                 energie_potentielle(vect(0)),
                                 force_computed(vector<vector<bool>>(0)){};
 
-cloud_particle::cloud_particle(const int N, const double dt, const double R, const double M_total):cloud(vector<particule>(N)),
+cloud_particle::cloud_particle(const int N, const double dt, const double R, const double M_total):
+                                            ens_particule(vector<double>(10*N,0)),
+                                            cloud(vector<particule>(N)),
                                             force(vector<vector<vect3>>(N)),
                                             time(0),R(R),M_total(M_total),dt(dt),
                                             energie_cinetique(vect(1,0.0)),
@@ -37,6 +39,7 @@ cloud_particle::cloud_particle(const int N, const double dt, const double R, con
 
     double masse = M_total/N;
     for (int i = 0; i < N; i++) {
+        cloud[i].init(ens_particule.data()+10*i);
         cloud[i].m() = masse;
 
         double r = R * cbrt(U(gen));
@@ -110,7 +113,7 @@ void cloud_particle::Compute_acceleration(int i){
     }
 
     for (i=i_debut;i<i_fin;i++){
-        cloud[i].a() = vect3(0.0);
+        cloud[i].a().set(0.0);
         for (int j=0;j<i;j++){
             (*this).Compute_Force(i,j);
             cloud[i].a() += force[i][j];

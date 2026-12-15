@@ -18,8 +18,8 @@ OPTION=""
 
 opt=""
 
-build : particule/particule.cpp vect/vect.cpp cloud/cloud.cpp main.cpp 
-	$(CC) particule/particule.cpp vect/vect.cpp cloud/cloud.cpp main.cpp
+build : particule/particule.cpp pointeur_vect/vect.cpp cloud/cloud.cpp main.cpp 
+	$(CC) particule/particule.cpp pointeur_vect/vect.cpp cloud/cloud.cpp main.cpp -fsanitize=address
 	mv a.out cloud.exe
 	
 run :

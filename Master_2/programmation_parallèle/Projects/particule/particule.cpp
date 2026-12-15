@@ -1,11 +1,27 @@
 #include "particule.h"
 
 /*======== PARTICULE ==========*/
-particule::particule():dim(3),r_p(vect3(0.0)),v_p(vect3(0.0)),a_p(vect3(0.0)),M(0){};
-particule::particule(const vect3& r, const vect3& v, const vect3& a, const double m, const int dim):r_p(r),v_p(v),a_p(a), M(m), dim(dim){};
-particule::particule(const particule& part):r_p(part.r_p),v_p(part.v_p),a_p(part.a_p),M(part.M),dim(part.dim){};
+particule::particule():dim(3),r_p(vect3(0.0)),v_p(vect3(0.0)),a_p(vect3(0.0)),p_M(nullptr){};
+particule::particule(double* part):r_p(part),v_p(part+3),a_p(part+6),p_M(part+9),dim(3){};
+//particule::particule(const particule& part):r_p(part.r_p),v_p(part.v_p)6,a_p(part.a_p),M(part.M),dim(part.dim){};
 
-double& particule::m(){return M;};
+particule& particule::operator=(const particule& p) {
+    r_p.bind(p.r_p.data());
+    v_p.bind(p.v_p.data());
+    a_p.bind(p.a_p.data());
+    p_M = p.p_M;
+    dim = p.dim;
+    return *this;
+}
+
+void particule::init(double* part){
+    r_p.bind(part);
+    v_p.bind(part+3);
+    a_p.bind(part+6);
+    p_M = part+9;
+}
+
+double& particule::m(){return *p_M;};
 
 double& particule::x(){return r_p[0];};
 double& particule::y(){return r_p[1];};

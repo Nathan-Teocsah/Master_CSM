@@ -2,12 +2,14 @@
 #define CLOUD
 
 #include <vector>
+#include <string>
 #include <array>
 #include "../particule/particule.h"
 
 
 class cloud_particle:public particule{
     private:
+        std::vector<double> ens_particule; // vecteur de taille nb_particule*10
         std::vector<particule> cloud; // Ensemble des particules au temps t=time
         std::vector<std::vector<vect3>> force; // Forces appliquées à chaque particules 
         double R; // rayon de la sphère dans laquelle évolue les particules
@@ -33,6 +35,9 @@ class cloud_particle:public particule{
         cloud_particle(); //  par défaut créé une particule à la position (0,0,0)
         cloud_particle(const int, const double, const double R=1, const double M=1); // créé N particule uniformément dans une sphère de rayon R
         
+        cloud_particle(const cloud_particle&) = delete;
+        cloud_particle& operator=(const cloud_particle&) = delete;
+
         void update(); // update la position des particules
         double d_max();
         double d_mean();

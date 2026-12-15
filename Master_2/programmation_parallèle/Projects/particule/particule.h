@@ -1,21 +1,23 @@
 #ifndef H_PARTICULE
 #define H_PARTICULE
 
-#include <vector>
-#include "../vect/vect.h"
+#include "../pointeur_vect/vect.h"
 
 class particule:public vect3{
     protected:
         vect3 r_p; // Positions
         vect3 v_p; // Vitesses
         vect3 a_p; // Accélérations
-        double M; // Masse
+        double* p_M; // Masse
         int dim;
     public:
         particule();
-        particule(const vect3&, const vect3&, const vect3&, const double, const int dim=3);
-        particule(const particule&);
+        particule(double*);
+        //particule(const particule&);
 
+        void init(double*);
+
+        particule& operator=(const particule&);
         double& m();
 
         double& x();

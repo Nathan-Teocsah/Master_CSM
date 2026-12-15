@@ -75,8 +75,8 @@ double vect::norm() const{
 /*======== VECTEUR 3D ==========*/
 vect3::vect3():array<double,3>{0,0,0}{};
 vect3::vect3(const double d):array<double,3>{d,d,d}{};
-vect3::vect3(const vect3& v):array<double,3>(v){};
-vect3::vect3(const array<double,3>& v):array<double,3>(v){};
+//vect3::vect3(const vect3& v):array<double,3>(v){};
+//vect3::vect3(const array<double,3>& v):array<double,3>(v){};
 
 vect3 vect3::operator+(const vect3& v1) const{
     vect3 result;

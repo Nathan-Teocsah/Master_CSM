@@ -20,9 +20,14 @@ il semble que que le nuage de point s'étale sur l'axe des z et s'applatti dans 
 2. la formule pour la force dans le poly est fausse c'est r_j-r_i et r_i-r_j dans (1).
 
 # Mercredi 9 décembre
-- programme serial terminé et fonctionnel (l'énergie est conservée) et on a bien un effondrement à t= 1.11 environ, o observe de plus une expension après l'effondrement du nuage.
+- programme serial terminé et fonctionnel (l'énergie est conservée) et on a bien un effondrement à t=1.11 environ, on observe de plus une expension après l'effondrement du nuage.
 
 # Jeudi 10 décembre
 - Structuration du code et création d'un makefile
 - Création d'une version du code compatible sans utilisation de la librairie open3d
+
+# Mardi 15 décembre
+- Réflexion sur la mise en place de la stratégie de parallélisation en anneau et réflexion sur la manière de la rendre compatible avec la structure du code
+- Choses importantes et lourdes à modifier : les informations transmises doivent être contigues en mémoire donc s'il y a k particule, on doit avoir un tableau de 10n double contigue en mémoire (10 = 3*(3D)+1 = {x(3D),y(3D),z(3D),m(1D))}
+- Mise à jour effectué : maintenant l'ensemble des données sur les particules sont stockées dans un tableau contigu d'une ligne de 10*nombre_particule.
 

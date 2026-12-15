@@ -3,7 +3,6 @@
 using namespace std;
 
 //g++ *.cpp -I/usr/include/eigen3 -lOpen3D && a.out
-
 void MinMax(cloud_particle& v, vector<vector<double>>& output){
     int n = v.size();
     for (int i=0;i<n;i++){
