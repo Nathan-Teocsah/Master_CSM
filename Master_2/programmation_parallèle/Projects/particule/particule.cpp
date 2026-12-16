@@ -2,7 +2,7 @@
 
 /*======== PARTICULE ==========*/
 particule::particule():dim(3),r_p(vect3(0.0)),v_p(vect3(0.0)),a_p(vect3(0.0)),p_M(nullptr){};
-particule::particule(double* part):r_p(part),v_p(part+3),a_p(part+6),p_M(part+9),dim(3){};
+particule::particule(double* pos):r_p(pos),p_M(pos+3),dim(3){};
 //particule::particule(const particule& part):r_p(part.r_p),v_p(part.v_p)6,a_p(part.a_p),M(part.M),dim(part.dim){};
 
 particule& particule::operator=(const particule& p) {
@@ -14,11 +14,14 @@ particule& particule::operator=(const particule& p) {
     return *this;
 }
 
-void particule::init(double* part){
+void particule::init(double* part, bool only_pos){
     r_p.bind(part);
-    v_p.bind(part+3);
-    a_p.bind(part+6);
-    p_M = part+9;
+    p_M = part+3;
+    if (!only_pos){
+        v_p.bind(part+3);
+        a_p.bind(part+6);
+        p_M = part+9;
+    }
 }
 
 double& particule::m(){return *p_M;};

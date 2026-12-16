@@ -1,33 +1,48 @@
 #include <iostream>
 #include <vector>
-#include <array>
 #include <random>
 #include <cmath>
+#include <algorithm>
 #include <fstream>
 #include <iomanip>
 #include <string>
-#include "cloud.h"
+#include "mpi.h"
+#include "parallel_cloud.h"
 using namespace std;
 
 
 /*======== CLOUD ==========*/
-cloud_particle::cloud_particle():cloud(vector<particule>(1)),
-                                force(vector<vector<vect3>>(0)),
-                                time(0), R(1), M_total(1), dt(0),
-                                energie_cinetique(vect(0)),
-                                energie_potentielle(vect(0)),
-                                force_computed(vector<vector<bool>>(0)){};
 
-cloud_particle::cloud_particle(const int N, const double dt, const double R, const double M_total):cloud(vector<particule>(N)),
-                                            force(vector<vector<vect3>>(N)),
+cloud_particle::cloud_particle(int N, const double dt, const double epsilon, const double R, const double M_total):
                                             time(0),R(R),M_total(M_total),dt(dt),
+                                            epsilon(epsilon),
                                             energie_cinetique(vect(1,0.0)),
-                                            energie_potentielle(vect(0)),
-                                            force_computed(vector<vector<bool>>(N)){
-    for (int i=0;i<N;i++){
-        force[i] = vector<vect3>(i+1,vect3(0.0));
-        force_computed[i] = vector<bool>(i+1,false);
-    }
+                                            energie_potentielle(vect(0)){
+    const int N_total = N;
+    MPI_Comm_size(MPI_COMM_WORLD, &P);
+    MPI_Comm_rank(MPI_COMM_WORLD, &rang_mpi);
+    recv_mpi = (rang_mpi - 1 + P) % P;
+    send_mpi = (rang_mpi + 1) % P;
+    num_tampon = rang_mpi;
+
+    // Répartition équilibrée des particules
+    const int N_local = N_total / P + (rang_mpi < N_total % P ? 1 : 0);
+
+    // Taille maximale d'un bloc
+    const int N_max = (N_total + P - 1) / P;
+    taille_tampon = N_local;
+
+    // Dimensionnement réel des vecteurs
+    ens_particule.resize(10 * N_local, 0.0);
+    cloud.resize(N_local);
+    v12.resize(N_local);
+
+    cloud_tampon.resize(N_max);
+    donnees_tampon.resize(4 * N_max, 0.0); // contient les positions et la masse (utile pour accélération, potentielle)
+
+    // Masse identique pour toutes les particules
+    double masse = M_total / N_total;
+    epsilon_carre = epsilon * epsilon;
 
     // Générateur aléatoire
     random_device rd;
@@ -35,8 +50,8 @@ cloud_particle::cloud_particle(const int N, const double dt, const double R, con
     uniform_real_distribution<double> U(0.0, 1.0);
     uniform_real_distribution<double> V(-1.0, 1.0);
 
-    double masse = M_total/N;
-    for (int i = 0; i < N; i++) {
+    for (int i = 0; i < N_local; i++) {
+        cloud[i].init(ens_particule.data()+10*i);
         cloud[i].m() = masse;
 
         double r = R * cbrt(U(gen));
@@ -47,21 +62,164 @@ cloud_particle::cloud_particle(const int N, const double dt, const double R, con
         cloud[i].x() = r * sin_theta * cos(phi);
         cloud[i].y() = r * sin_theta * sin(phi);
         cloud[i].z() = r * cos_theta;
+
+        // Ensuite on copie les valeurs calculés dans le tampon
+        double* debut = ens_particule.data() + 10*i;
+        copy(debut, debut + 3, donnees_tampon.data() + 4*i);// ajout des coordonnées
+        donnees_tampon[4*i+3] = *(debut+9); // ajout de la masse
+        // synchronisation avec cloud_particule
+        cloud_tampon[i].init(donnees_tampon.data()+4*i, true);
     }
 
-    dist_mean = 0.0;
-    for (int i = 0; i < N; i++){
-        (*this).Compute_acceleration(i);
-        for (int j=0; j<i;j++){
-            double norme2 = (cloud[i].r()-cloud[j].r()).norm2();
-            dist_mean += sqrt(norme2);
-            if (norme2 > dist2_max)
-                dist2_max = norme2;
-        }
-    }
-
-    (*this).Compute_potentiel();
+    Algorithme_Anneau({&cloud_particle::Compute_tampon_acceleration,&cloud_particle::Compute_tampon_potentiel});
 };
+
+
+
+
+
+void cloud_particle::Compute_Force(const int I, const int J){
+    const auto& dist = cloud_tampon[J].r()-cloud[I].r(); // On calcul les forces entre le tampon et le bloc géré par le processus rang_mpi
+    double norme2 = dist.norm2();
+    double r2 = norme2+epsilon_carre;
+    double inv = 1/sqrt(r2);
+    double inv3 = inv*inv*inv;
+
+    force = G*cloud[I].m()*cloud_tampon[J].m()*dist*inv3;
+};
+
+void cloud_particle::Compute_tampon_acceleration(){
+    int N = cloud.size();
+
+    if (rang_mpi!=num_tampon){
+        for (int i=0;i<N;i++)
+            for (int j=0;j<taille_tampon;j++){
+                Compute_Force(i,j);
+                cloud[i].a() += force;
+            }
+        return;
+    }
+
+    for (int i=0;i<N;i++){
+        for (int j=0;j<i;j++){
+            Compute_Force(i,j);
+            cloud[i].a() += force;
+        }
+        for (int j=i+1;j<N;j++){
+            Compute_Force(i,j);
+            cloud[i].a() += force;
+        }
+        cloud[i].a() /= cloud[i].m();
+    }
+};
+
+void cloud_particle::Compute_tampon_potentiel(){
+    int N = cloud.size();
+    double cpot=0;
+
+    if (rang_mpi < num_tampon)
+        return;
+
+    if (rang_mpi==num_tampon)
+        for (int i=0;i<N;i++)
+            for (int j=0;j<i;j++){
+                double coef = (cloud[i].r()-cloud[j].r()).norm2();
+                cpot -= cloud[i].m()*cloud_tampon[j].m()*G/sqrt(coef+epsilon_carre);
+            }
+    else
+        for (int i=0;i<N;i++)
+            for (int j=0;j<taille_tampon;j++){
+                double coef = (cloud[i].r()-cloud_tampon[j].r()).norm2();
+                cpot -= cloud[i].m()*cloud_tampon[j].m()*G/sqrt(coef+epsilon_carre);
+            }
+    energie_potentielle.push_back(cpot);
+};
+
+void cloud_particle::Algorithme_Anneau(vector<void (cloud_particle::*)()> Operateurs){
+    for (auto operateur : Operateurs)
+        (this->*operateur)();
+    recv_mpi = (rang_mpi-1+P)%P;
+    // Algorithme en anneau
+    for (int k=0; k<P-1;k++){
+        //D'abord on récupère les infos
+        MPI_Sendrecv_replace(donnees_tampon.data(), 4*taille_tampon, MPI_DOUBLE,
+                            send_mpi, 0,
+                            recv_mpi, 0,
+                            MPI_COMM_WORLD, MPI_STATUS_IGNORE
+                            );
+        //Ensuite on récupère la taille du vecteur et le numéro du tampon
+        int info[2] = {taille_tampon, num_tampon};
+        MPI_Sendrecv_replace(info, 2, MPI_INT,
+                            send_mpi, 0,
+                            recv_mpi, 0,
+                            MPI_COMM_WORLD, MPI_STATUS_IGNORE
+                            );
+        taille_tampon = info[0];
+        num_tampon = info[1];
+        // Puis on applique nos opérateurs sur le tampon
+        for (auto operateur : Operateurs)
+            (this->*operateur)();
+    }
+    // A ce niveau là donnees_tampon initialisé par rang_mpi est juste avant dans recv_mpi
+};
+
+
+
+
+void cloud_particle::update(){
+    int N = cloud.size();
+    // Calcul des nouvelles positions
+    for (int i=0;i<N;i++){
+        v12[i] = cloud[i].v() + 0.5*dt*cloud[i].a();
+        cloud[i].r() += dt*v12[i];
+        cloud[i].a().set(0.0);
+    }
+    // Calcul de l'accélération et de l'énergie potentielle par l'algorithme en anneau
+    Algorithme_Anneau({&cloud_particle::Compute_tampon_acceleration, &cloud_particle::Compute_tampon_potentiel});
+    for (int i=0;i<N;i++)
+        cloud[i].v() = v12[i] + 0.5*dt*cloud[i].a();
+
+    Compute_cinetic();
+    compute_rayon_rms();
+    time += dt;
+}; 
+
+
+
+
+
+void cloud_particle::Centre_mass_tampon(){
+    // Calcul du centre de masse
+    for (int i = 0; i < taille_tampon; i++) 
+        r_CM += cloud_tampon[i].m() * cloud_tampon[i].r();
+    r_CM /= M_total;
+}
+
+void cloud_particle::compute_rayon_rms(){
+    // Calcul du centre de masse
+    r_CM.set(0.0);
+    Algorithme_Anneau({&cloud_particle::Centre_mass_tampon});
+
+    // Calcul du rayon quadratique moyen
+    double somme_loc = 0.0;
+    double somme = 0.0;
+    int N = cloud.size();
+    for(int i = 0; i < N; i++)
+        somme_loc += cloud[i].m()* (cloud[i].r() - r_CM).norm2();
+    
+
+    MPI_Reduce(&somme_loc, &somme, 1, MPI_DOUBLE,
+                MPI_SUM,
+                0,              // Résultat sur le rang 0
+                MPI_COMM_WORLD);
+
+    if (rang_mpi!=0)
+        return;
+
+    RayonRMS.push_back(sqrt(somme / M_total));
+};
+
+double cloud_particle::rayon_rms(){return RayonRMS.back();};
 
 void cloud_particle::Compute_cinetic(){
     int N = cloud.size();
@@ -72,107 +230,112 @@ void cloud_particle::Compute_cinetic(){
     energie_cinetique.push_back(cin);
 };
 
-void cloud_particle::Compute_potentiel(){
-    int N = cloud.size();
-    double cpot=0;
-    double epsilon_carre = epsilon*epsilon;
-    for (int i=0;i<N;i++)
-        for (int j=0;j<i;j++){
-            double coef = (cloud[i].r()-cloud[j].r()).norm2();
-            cpot -= cloud[i].m()*cloud[j].m()*G/sqrt(coef+epsilon_carre);
-        }
-    energie_potentielle.push_back(cpot);
+
+
+
+
+
+
+
+
+
+particule& cloud_particle::operator[](int i){
+    return cloud[i];
 };
 
-void cloud_particle::Compute_Force(const int I, const int J){
-    if (force_computed[I][J])
+int cloud_particle::size(){return cloud.size();};
+
+double cloud_particle::t(){return time;};
+
+
+void cloud_particle::affiche_terminal() {
+    double step = 0.05;
+    double xmin = -1;
+    double xmax = 1;
+    double ymin = -1;
+    double ymax = 1;
+
+    int nx = (xmax-xmin)/step;
+    int ny = (ymax-ymin)/step;
+
+    vector<unsigned char> graph(2*nx*ny, 0);
+
+    int n = cloud.size();
+
+    for (int i = 0; i < n; i++) {
+
+        // Projection dans le plan (xy)
+        if (cloud[i].x() >= xmin && cloud[i].x() <= xmax &&
+            cloud[i].y() >= ymin && cloud[i].y() <= ymax) {
+
+            int I = min(nx-1, int((cloud[i].x()-xmin)/step));
+            int J = min(ny-1, int((cloud[i].y()-ymin)/step));
+
+            graph[I+nx*J] = 1;
+        }
+
+        // Projection dans le plan (xz)
+        if (cloud[i].x() >= xmin && cloud[i].x() <= xmax &&
+            cloud[i].z() >= ymin && cloud[i].z() <= ymax) {
+
+            int I = min(nx-1, int((cloud[i].x()-xmin)/step));
+            int J = min(ny-1, int((cloud[i].z()-ymin)/step));
+
+            graph[nx*ny+I+nx*J] = 1;
+        }
+    }
+
+    // Les processus autres que 0 envoient leur graphique
+    if (rang_mpi != 0) {
+        MPI_Send(
+            graph.data(), 2*nx*ny, MPI_UNSIGNED_CHAR,
+            0, 2, MPI_COMM_WORLD
+        );
         return;
-    const double epsilon_carre = epsilon*epsilon;
-    const auto& dist = cloud[J].r()-cloud[I].r();
-    double norme2 = dist.norm2();
-    double r2 = norme2+epsilon_carre;
-    double inv = 1/sqrt(r2);
-    double inv3 = inv*inv*inv;
-    force[I][J] = G*cloud[I].m()*cloud[J].m()*dist*inv3;
-    force_computed[I][J] = true;  
-    dist_mean += sqrt(norme2);
-    if (norme2>dist2_max)  
-        dist2_max = norme2;
-};
-
-void cloud_particle::Compute_acceleration(int i){
-    int N = cloud.size();
-    int i_debut = i;
-    int i_fin = i+1;
-    if (i==-1){
-        i_debut = 0;
-        i_fin = N;
     }
 
-    for (i=i_debut;i<i_fin;i++){
-        cloud[i].a() = vect3(0.0);
-        for (int j=0;j<i;j++){
-            (*this).Compute_Force(i,j);
-            cloud[i].a() += force[i][j];
+    // Réception des graphiques des autres processus
+    vector<unsigned char> graph_mpi(2*nx*ny);
+
+    for (int r = 1; r < P; r++) {
+        MPI_Recv(
+            graph_mpi.data(), 2*nx*ny, MPI_UNSIGNED_CHAR,
+            r, 2, MPI_COMM_WORLD, MPI_STATUS_IGNORE
+        );
+        // Fusion des graphiques 
+        for (int i = 0; i < 2*nx*ny; i++)
+            graph[i] = graph[i] || graph_mpi[i];
+    }
+
+    // Affichage
+    cout << "Projection dans le plan xy (à gauche) et xz (à droite)" << endl;
+    for (int i = 0; i < 2*(nx+1); i++)
+        cout << "--";
+    cout << endl;
+    for (int i = 0; i < nx; i++) {
+        cout << "|";
+        for (int j = 0; j < ny; j++) {
+            if (graph[i+nx*j])
+                cout << "-X";
+            else
+                cout << "  ";
         }
-        for (int j=i+1;j<N;j++){
-            (*this).Compute_Force(j,i);
-            cloud[i].a() -= force[j][i];
+        cout << "||";
+        for (int j = 0; j < ny; j++) {
+            if (graph[nx*ny+i+nx*j])
+                cout << "-X";
+            else
+                cout << "  ";
         }
-        cloud[i].a() /= cloud[i].m();
+        cout << "|" << endl;
     }
-};
-
-void cloud_particle::reset_force(){
-    int N = force.size();
-    for (int i=0;i<N;i++)
-        for (int j=0;j<i;j++)
-        force_computed[i][j] = false;
+    for (int i = 0; i < 2*(nx+1); i++)
+        cout << "--";
+    cout << endl;
 };
 
 
-void cloud_particle::update(){
-    int N = cloud.size();
-    dist2_max = 0.0;
-    dist_mean = 0.0;
-    // Calcul des nouvelles positions
-    vector<vect3> v12(N);
-    for (int i=0;i<N;i++){
-        v12[i] = cloud[i].v() + 0.5*dt*cloud[i].a();
-        cloud[i].r() += dt*v12[i];
-    }
-    (*this).reset_force();
-    (*this).Compute_acceleration();
-    for (int i=0;i<N;i++)
-        cloud[i].v() = v12[i] + 0.5*dt*cloud[i].a();
 
-    (*this).Compute_cinetic();
-    (*this).Compute_potentiel();
-    time += dt;
-    RayonRMS.push_back((*this).rayon_rms());
-}; 
-
-double cloud_particle::rayon_rms(){
-    int N = cloud.size();
-    double M = 0.0;
-    vect3 r_CM(0.0);
-
-    // Calcul du centre de masse
-    for(int i = 0; i < N; i++){
-        double mi = cloud[i].m();
-        M += mi;
-        r_CM += mi * cloud[i].r();
-    }
-
-    r_CM /= M;
-    // Calcul du rayon quadratique moyen
-    double somme = 0.0;
-
-    for(int i = 0; i < N; i++)
-        somme += cloud[i].m()* (cloud[i].r() - r_CM).norm2();
-
-    return sqrt(somme / M);
-};
 
 void cloud_particle::save(const vect& valeurs, const std::string& title){
 
@@ -195,73 +358,30 @@ void cloud_particle::save(const vect& valeurs, const std::string& title){
     fichier.close();
 };
 
-
-double cloud_particle::d_max(){return sqrt(dist2_max);}
-double cloud_particle::d_mean(){return dist_mean/cloud.size();}
-
-
-particule& cloud_particle::operator[](int i){
-    return cloud[i];
-};
-
-int cloud_particle::size(){return cloud.size();};
-
-double cloud_particle::t(){return time;};
-
-void cloud_particle::affiche_terminal() {
-    double step =0.05;
-    double xmin = -1;
-    double xmax = 1;
-    double ymin = -1;
-    double ymax = 1;
-    int nx = (xmax-xmin)/step;
-    int ny = (ymax-ymin)/step;
-    vector<vector<bool>> graph(nx,vector<bool>(ny,false));
-    vector<vector<bool>> graphz(nx,vector<bool>(ny,false));
-
-    int n = cloud.size();
-    for (int i=0;i<n;i++){
-        if (cloud[i].x() >= xmin && cloud[i].x() <= xmax && cloud[i].y() >= ymin && cloud[i].y() <= ymax){
-            int I = (cloud[i].x()-xmin)/step;
-            int J = (cloud[i].y()-ymin)/step;
-            graph[I][J] = true;
-        }
-        if (cloud[i].x() >= xmin && cloud[i].x() <= xmax && cloud[i].z() >= ymin && cloud[i].z() <= ymax){
-            int I = (cloud[i].x()-xmin)/step;
-            int J = (cloud[i].z()-ymin)/step;
-            graphz[I][J] = true;
-        }
-    }
-    
-    cout << "Projection dans le plan xy (à gauche) et le plan xz (à droite)" << endl;
-    for (int i=0; i<2*(nx+1);i++)
-        cout << "--";
-    cout << endl;
-    for (int i=0; i<nx;i++){
-        cout << "|";
-        for (int j=0; j<ny;j++){
-            if (graph[i][j])
-                cout << "-X" ;
-            else
-                cout << "  ";
-        }
-        cout << "||";
-        for (int j=0; j<ny;j++){
-            if (graphz[i][j])
-                cout << "-X" ;
-            else
-                cout << "  ";
-        }
-        cout << "|" <<endl;
-    }
-    for (int i=0; i<2*(nx+1);i++)
-        cout << "--";
-    cout<<endl;
-};
-
 void cloud_particle::save(){
-    save(energie_cinetique,"Energie cinetique");
-    save(energie_potentielle, "Energie potentielle");
-    save(energie_potentielle+energie_cinetique, "Energie totale");
+    int taille = energie_cinetique.size();
+    vect cinetique_mpi(taille);
+    MPI_Reduce(energie_cinetique.data(),
+                cinetique_mpi.data(),
+                taille,              // Nombre de composantes
+                MPI_DOUBLE,
+                MPI_SUM,
+                0,              // Résultat sur le rang 0
+                MPI_COMM_WORLD);
+    
+    vect potentiel_mpi(taille);
+    MPI_Reduce(energie_potentielle.data(),
+                potentiel_mpi.data(),
+                taille,              // Nombre de composantes
+                MPI_DOUBLE,
+                MPI_SUM,
+                0,              // Résultat sur le rang 0
+                MPI_COMM_WORLD);
+    if (rang_mpi!=0)
+        return;
+    save(cinetique_mpi,"Energie cinetique");
+    save(potentiel_mpi, "Energie potentielle");
+    save(cinetique_mpi+potentiel_mpi, "Energie totale");
     save(RayonRMS, "Rayon RMS");
 };
+

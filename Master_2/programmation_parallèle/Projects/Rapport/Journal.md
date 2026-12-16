@@ -31,3 +31,7 @@ il semble que que le nuage de point s'étale sur l'axe des z et s'applatti dans 
 - Choses importantes et lourdes à modifier : les informations transmises doivent être contigues en mémoire donc s'il y a k particule, on doit avoir un tableau de 10n double contigue en mémoire (10 = 3*(3D)+1 = {x(3D),y(3D),z(3D),m(1D))}
 - Mise à jour effectué : maintenant l'ensemble des données sur les particules sont stockées dans un tableau contigu d'une ligne de 10*nombre_particule.
 
+# Mercredi 16 décembre
+- Algorithme en anneau implémenté sour la forme d'un opérateur agissant sur un opérateur (pouvant calculer accélération, énergie cinétique,etc. sur le tampon)
+- Tout a été codé sans problème (environ 4h pour convertir en calcul parrallèle), quelques erreurs de codes provoquant un segmentation fault, qui ont étés corrigés (dont une à l'aide de ChatGPT car je ne trouvais pas l'origine, je lui ais juste donné la zone du code concernée et la sortie du terminal (code que j'ai compilé avec -sanitize=address)
+- Le code compile et semble donner des résultats équivalents à ce qui a été trouvé auparavant.

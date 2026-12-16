@@ -12,10 +12,10 @@ class particule:public vect3{
         int dim;
     public:
         particule();
-        particule(double*);
+        particule(double[4]); // initialise particule avec un tableau contenant x,y,z et la masse m, les autre vect3 ne sont pas initialisés
         //particule(const particule&);
 
-        void init(double*);
+        void init(double*,bool only_pos=false); // le type bool indique si on initialise uniquement les positions ou toutes les caractéristiques d'une particule
 
         particule& operator=(const particule&);
         double& m();

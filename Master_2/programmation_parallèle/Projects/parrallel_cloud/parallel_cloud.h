@@ -1,42 +1,57 @@
-#ifndef CLOUD
-#define CLOUD
+#ifndef PARALLEL_CLOUD
+#define PARALLEL_CLOUD
 
 #include <vector>
-#include <array>
 #include <string>
+#include <array>
 #include "../particule/particule.h"
 
 
 class cloud_particle:public particule{
     private:
+        std::vector<double> ens_particule; // vecteur de taille nb_particule*10
         std::vector<particule> cloud; // Ensemble des particules au temps t=time
-        std::vector<std::vector<vect3>> force; // Forces appliquées à chaque particules 
+        std::vector<double> donnees_tampon; // vecteur qui contient les particules qui vont "voyager" d'un processus à l'autre
+        std::vector<particule> cloud_tampon; // Ensemble des positions et masses des particules transmise dans le tampon (structuration de cloud_tampon)
+        std::vector<double> vitesse_tampon; // vecteur qui contient les particules qui vont "voyager" d'un processus à l'autre
+        
+
         double R; // rayon de la sphère dans laquelle évolue les particules
         double time; // temps courant
         double dt; // pas de temps
         double M_total; // masse totale du nuage
-        double dist2_max=0.0;
-        double dist_mean=0.0;
         vect energie_cinetique;
         vect energie_potentielle;
         vect RayonRMS;
-        std::vector<std::vector<bool>> force_computed;
         
-        const double epsilon=0.05; // constante de lissage
+        int recv_mpi;
+        int rang_mpi;
+        int send_mpi;
+        int num_tampon; // Numéro d'origine du tampon
+        int taille_tampon;
+        int P; //nombre de processeurs
+
+        std::vector<vect3> v12; //vitesse au temps 1/2
+        vect3 r_CM; // Centre de masse
+        vect3 force; // Variable déclarée une fois pour éviter d'avoir à attribuer de la mémoire pour chaque calcu de force.
+        double epsilon; // constante de lissage
+        double epsilon_carre;
         const double G=1; // constant de gravitation : 6.6743e-11
         void Compute_Force(const int,const int);
-        void Compute_acceleration(int i=-1);
+        void Compute_tampon_acceleration();
+        void Compute_tampon_potentiel();
+        void Centre_mass_tampon();
+        void compute_rayon_rms();
+        void Algorithme_Anneau(std::vector<void (cloud_particle::*)()>);
         void Compute_cinetic();
-        void Compute_potentiel();
-        void reset_force();
         void save(const vect&,const std::string&);
     public:
-        cloud_particle(); //  par défaut créé une particule à la position (0,0,0)
-        cloud_particle(const int, const double, const double R=1, const double M=1); // créé N particule uniformément dans une sphère de rayon R
+        cloud_particle(int, const double, const double, const double R=1, const double M=1); // créé N particule uniformément dans une sphère de rayon R
         
+        cloud_particle(const cloud_particle&) = delete;
+        cloud_particle& operator=(const cloud_particle&) = delete;
+
         void update(); // update la position des particules
-        double d_max();
-        double d_mean();
         void affiche_terminal();
         int size();
         double t();
