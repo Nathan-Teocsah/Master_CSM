@@ -34,6 +34,7 @@ class cloud_particle:public particule{
         std::vector<vect3> v12; //vitesse au temps 1/2
         vect3 r_CM; // Centre de masse
         vect3 force; // Variable déclarée une fois pour éviter d'avoir à attribuer de la mémoire pour chaque calcu de force.
+        double cpot; // nescessaire pour le calcul de l'énergie potentiel par l'algorithme en anneau
         double epsilon; // constante de lissage
         double epsilon_carre;
         const double G=1; // constant de gravitation : 6.6743e-11
@@ -47,7 +48,7 @@ class cloud_particle:public particule{
         void save(const vect&,const std::string&);
     public:
         cloud_particle(int, const double, const double, const double R=1, const double M=1); // créé N particule uniformément dans une sphère de rayon R
-        
+
         cloud_particle(const cloud_particle&) = delete;
         cloud_particle& operator=(const cloud_particle&) = delete;
 

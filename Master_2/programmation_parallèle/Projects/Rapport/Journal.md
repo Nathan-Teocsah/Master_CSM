@@ -34,4 +34,7 @@ il semble que que le nuage de point s'étale sur l'axe des z et s'applatti dans 
 # Mercredi 16 décembre
 - Algorithme en anneau implémenté sour la forme d'un opérateur agissant sur un opérateur (pouvant calculer accélération, énergie cinétique,etc. sur le tampon)
 - Tout a été codé sans problème (environ 4h pour convertir en calcul parrallèle), quelques erreurs de codes provoquant un segmentation fault, qui ont étés corrigés (dont une à l'aide de ChatGPT car je ne trouvais pas l'origine, je lui ais juste donné la zone du code concernée et la sortie du terminal (code que j'ai compilé avec -sanitize=address)
-- Le code compile et semble donner des résultats équivalents à ce qui a été trouvé auparavant.
+- Le code compile et semble donner des résultats équivalents à ce qui a été trouvé auparavant. Cependant à l'aide de -fsanitize=address je vois qu'il y a des fuites mémoire que je vais essayer de corriger.
+# Jeudi 17 décembre
+- (6h30) dans le train en direcion de mon alternance : les fuites mémoires (qui n'étaient pas présente dans la version "série" de nbody) semble venir de MPI.
+- Repérage d'un autre problème de programmation : le tampon n'est jamais mis à jour !!

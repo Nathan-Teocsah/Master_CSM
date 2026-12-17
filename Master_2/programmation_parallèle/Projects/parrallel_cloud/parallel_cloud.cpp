@@ -36,7 +36,6 @@ cloud_particle::cloud_particle(int N, const double dt, const double epsilon, con
     ens_particule.resize(10 * N_local, 0.0);
     cloud.resize(N_local);
     v12.resize(N_local);
-
     cloud_tampon.resize(N_max);
     donnees_tampon.resize(4 * N_max, 0.0); // contient les positions et la masse (utile pour accélération, potentielle)
 
@@ -70,10 +69,13 @@ cloud_particle::cloud_particle(int N, const double dt, const double epsilon, con
         // synchronisation avec cloud_particule
         cloud_tampon[i].init(donnees_tampon.data()+4*i, true);
     }
-
+    
+    // on initialise l'énergie potentielle
+    cpot = 0;
     Algorithme_Anneau({&cloud_particle::Compute_tampon_acceleration,&cloud_particle::Compute_tampon_potentiel});
+    // on enregistre l'énergie potentielle    
+    energie_potentielle.push_back(cpot);
 };
-
 
 
 
@@ -85,7 +87,8 @@ void cloud_particle::Compute_Force(const int I, const int J){
     double inv = 1/sqrt(r2);
     double inv3 = inv*inv*inv;
 
-    force = G*cloud[I].m()*cloud_tampon[J].m()*dist*inv3;
+    force = G*cloud_tampon[J].m()*dist*inv3; 
+    // la masse de cloud[I] n'est pas présente car on divise juste après par celle ci
 };
 
 void cloud_particle::Compute_tampon_acceleration(){
@@ -109,13 +112,11 @@ void cloud_particle::Compute_tampon_acceleration(){
             Compute_Force(i,j);
             cloud[i].a() += force;
         }
-        cloud[i].a() /= cloud[i].m();
     }
 };
 
 void cloud_particle::Compute_tampon_potentiel(){
     int N = cloud.size();
-    double cpot=0;
 
     if (rang_mpi < num_tampon)
         return;
@@ -132,7 +133,6 @@ void cloud_particle::Compute_tampon_potentiel(){
                 double coef = (cloud[i].r()-cloud_tampon[j].r()).norm2();
                 cpot -= cloud[i].m()*cloud_tampon[j].m()*G/sqrt(coef+epsilon_carre);
             }
-    energie_potentielle.push_back(cpot);
 };
 
 void cloud_particle::Algorithme_Anneau(vector<void (cloud_particle::*)()> Operateurs){
@@ -160,7 +160,23 @@ void cloud_particle::Algorithme_Anneau(vector<void (cloud_particle::*)()> Operat
         for (auto operateur : Operateurs)
             (this->*operateur)();
     }
-    // A ce niveau là donnees_tampon initialisé par rang_mpi est juste avant dans recv_mpi
+    // A ce niveau là donnees_tampon initialisé par rang_mpi est juste avant dans recv_mpi, 
+    // on remet tout le monde en face pour une mise à jour des tampons :
+    //D'abord on récupère les infos
+    MPI_Sendrecv_replace(donnees_tampon.data(), 4*taille_tampon, MPI_DOUBLE,
+                        send_mpi, 0,
+                        recv_mpi, 0,
+                        MPI_COMM_WORLD, MPI_STATUS_IGNORE
+                        );
+    //Ensuite on récupère la taille du vecteur et le numéro du tampon
+    int info[2] = {taille_tampon, num_tampon};
+    MPI_Sendrecv_replace(info, 2, MPI_INT,
+                        send_mpi, 0,
+                        recv_mpi, 0,
+                        MPI_COMM_WORLD, MPI_STATUS_IGNORE
+                        );
+    taille_tampon = info[0];
+    num_tampon = info[1];
 };
 
 
@@ -168,16 +184,23 @@ void cloud_particle::Algorithme_Anneau(vector<void (cloud_particle::*)()> Operat
 
 void cloud_particle::update(){
     int N = cloud.size();
+    //on initialise l'énergie potentielle :
+    cpot = 0;
     // Calcul des nouvelles positions
     for (int i=0;i<N;i++){
         v12[i] = cloud[i].v() + 0.5*dt*cloud[i].a();
         cloud[i].r() += dt*v12[i];
         cloud[i].a().set(0.0);
+        cloud_tampon[i].r() = cloud[i].r();
     }
     // Calcul de l'accélération et de l'énergie potentielle par l'algorithme en anneau
     Algorithme_Anneau({&cloud_particle::Compute_tampon_acceleration, &cloud_particle::Compute_tampon_potentiel});
+    // On met à jours les vitesses :
     for (int i=0;i<N;i++)
         cloud[i].v() = v12[i] + 0.5*dt*cloud[i].a();
+    
+    // enregistre l'énergie potentielle :
+    energie_potentielle.push_back(cpot);
 
     Compute_cinetic();
     compute_rayon_rms();

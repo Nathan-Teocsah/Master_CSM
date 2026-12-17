@@ -66,7 +66,7 @@ void Diagnostic(cloud_particle& cloud){
 int main(){
     cloud_particle cloud(500,1e-3);
     cloud.save();
-    for (int i=0;i<10000;i++){
+    for (int i=0;i<100;i++){
         cloud.update();
 
         if (i%50==0){

@@ -23,15 +23,15 @@ int main(int argc, char **argv) {
         epsilon = stod(argv[4]);
 
     cloud_particle cloud(nb_particule,dt,epsilon);
-    cloud.save();
     for (int i=0;i<nb_pas_temps;i++){
         cloud.update();
         
-        if ((i%50==0)||(i=nb_pas_temps-1)){
+        if ((i%50==0)||(i==nb_pas_temps-1)){
             if (rank==0)
                 cout << "\nRayon RMS : " << cloud.rayon_rms() << " --- temps : " << cloud.t() <<endl;
             cloud.affiche_terminal();
         }
     } 
+    cloud.save();
     MPI_Finalize();   
 }
