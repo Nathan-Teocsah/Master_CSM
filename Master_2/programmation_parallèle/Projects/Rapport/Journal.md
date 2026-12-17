@@ -38,3 +38,6 @@ il semble que que le nuage de point s'étale sur l'axe des z et s'applatti dans 
 # Jeudi 17 décembre
 - (6h30) dans le train en direcion de mon alternance : les fuites mémoires (qui n'étaient pas présente dans la version "série" de nbody) semble venir de MPI.
 - Repérage d'un autre problème de programmation : le tampon n'est jamais mis à jour !!
+- Tampon mis à jour et correction de taille des tampon qui provoquait un bug si le nombre de particule n'était pas un multiple de 4.
+- La fuite mémoire semble être dû à MPI exclusivement et pas au code : lorsque je test avec un exemple minimum pour MPI, il y a des fuites mémoire.
+- La programmation du projet est donc fini.

@@ -69,6 +69,8 @@ cloud_particle::cloud_particle(int N, const double dt, const double epsilon, con
         // synchronisation avec cloud_particule
         cloud_tampon[i].init(donnees_tampon.data()+4*i, true);
     }
+    for (int i=N_local; i<N_max;i++)
+        cloud_tampon[i].init(donnees_tampon.data()+4*i, true);
     
     // on initialise l'énergie potentielle
     cpot = 0;
@@ -138,11 +140,11 @@ void cloud_particle::Compute_tampon_potentiel(){
 void cloud_particle::Algorithme_Anneau(vector<void (cloud_particle::*)()> Operateurs){
     for (auto operateur : Operateurs)
         (this->*operateur)();
-    recv_mpi = (rang_mpi-1+P)%P;
     // Algorithme en anneau
+    int n_max = donnees_tampon.size();
     for (int k=0; k<P-1;k++){
         //D'abord on récupère les infos
-        MPI_Sendrecv_replace(donnees_tampon.data(), 4*taille_tampon, MPI_DOUBLE,
+        MPI_Sendrecv_replace(donnees_tampon.data(), n_max, MPI_DOUBLE,
                             send_mpi, 0,
                             recv_mpi, 0,
                             MPI_COMM_WORLD, MPI_STATUS_IGNORE
@@ -163,7 +165,7 @@ void cloud_particle::Algorithme_Anneau(vector<void (cloud_particle::*)()> Operat
     // A ce niveau là donnees_tampon initialisé par rang_mpi est juste avant dans recv_mpi, 
     // on remet tout le monde en face pour une mise à jour des tampons :
     //D'abord on récupère les infos
-    MPI_Sendrecv_replace(donnees_tampon.data(), 4*taille_tampon, MPI_DOUBLE,
+    MPI_Sendrecv_replace(donnees_tampon.data(), n_max, MPI_DOUBLE,
                         send_mpi, 0,
                         recv_mpi, 0,
                         MPI_COMM_WORLD, MPI_STATUS_IGNORE

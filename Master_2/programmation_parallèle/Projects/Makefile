@@ -30,8 +30,10 @@ run :
 	cloud.exe
 
 test0:
-	mpirun -np 1 ./nbody 2000 100 1e-3 0.02
+	mpirun -np 1 ./nbody 2000 1100 1e-3 0.02
 test1:
-	mpirun -np 4 ./nbody 2000 100 1e-3 0.02
+	mpirun -np 4 ./nbody 2000 1100 1e-3 0.02
 test2:
+	mpirun --oversubscribe -np 8 ./nbody 2000 1100 1e-3 0.02
+test3:
 	mpirun --oversubscribe -np 8 ./nbody 20000 10 1e-3 0.02

@@ -23,15 +23,23 @@ int main(int argc, char **argv) {
         epsilon = stod(argv[4]);
 
     cloud_particle cloud(nb_particule,dt,epsilon);
+    double temps_moyen=0.0;
     for (int i=0;i<nb_pas_temps;i++){
+        double start_time = MPI_Wtime();
         cloud.update();
-        
+        double end_time = MPI_Wtime(); // Fin de la mesure (tous les processus)
+        double elapsed_time = end_time - start_time;
+        temps_moyen += elapsed_time;
         if ((i%50==0)||(i==nb_pas_temps-1)){
             if (rank==0)
-                cout << "\nRayon RMS : " << cloud.rayon_rms() << " --- temps : " << cloud.t() <<endl;
+                cout << "\nRayon RMS : " << cloud.rayon_rms() 
+                     << " --- temps : " << cloud.t() 
+                     << " --- temps_calcul = " << elapsed_time*1000 << " ms."<<endl;
             cloud.affiche_terminal();
         }
     } 
     cloud.save();
+    if (rank==0)
+         cout << "\n---> Le temps moyen de calcul est :" << temps_moyen/nb_pas_temps*1000 << " ms."<<endl;
     MPI_Finalize();   
 }
