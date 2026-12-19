@@ -94,6 +94,9 @@ bool Complexe::operator!=(const Complexe& z) const{
 /*============ CLASSE TFOURIER ============*/
 
 FTVector::FTVector():f(nullptr),poly(vector<Complexe>(0)){};
+
+FTVector::FTVector(int n):f(nullptr),poly(vector<Complexe>(n,0)){};
+
 FTVector::FTVector(Complexe (*f)(double),int n):f(f){
     if (n==0)
         poly = vector<Complexe>(0);
@@ -204,8 +207,11 @@ void FTVector::FastFourier(int fin, int debut, int iter, vector<Complexe>* p_pol
 };
 
 void FTVector::Fourier(int n,const string cas){
-    if (poly.size()!=0)
+    if (poly.size()!=0){
+        if (n>poly.size())
+            poly.resize(n);
         n = poly.size();
+    }
 
     if (cas==""){
         if (pow(2,int(log2(n)))==n)
@@ -246,7 +252,6 @@ void FTVector::FourierInverse(){
     FTVector::DiscreteFourierInverse();
 };
 
-
 void FTVector::save(const std::string filename) const{
     if (poly.size()==0){
         cout << "il faut fournir un signal à enregistrer" <<endl;
@@ -255,4 +260,34 @@ void FTVector::save(const std::string filename) const{
     fic << poly.size() << endl;
     for (int i=0; i<poly.size();i++)
         fic << poly[i].real() << "+i"<<poly[i].imag() << endl;
+};
+
+
+/*=============== POLYNOME ===========*/
+
+Polynome::Polynome(FTVector& V):FTVector(V){};
+Polynome::Polynome(const int n):FTVector(n){};
+
+Polynome Polynome::prodNaif(const& Polynome P)const{
+    int N = (P.size()>(*this).size())?P.size():(*this).size();
+    Polynome result(N);
+    for (int i=0;i<N;i++)
+        for (int j=0;j<=i;j++){
+            Complexe p = (j<P.size())?P[j]:0;
+            Complexe q = (N-1-j<(*this).size())?(*this)[N-1-j]:0;
+            result[i]+=p*q;
+        }
+    return result;
+};
+
+Polynome Polynome::operator*(const& Polynome p)const{
+    Polynome P(p);
+    Polynome Q((*this));
+    int N = (P.size()>Q.size())?P.size():Q.size();
+    Polynome result(N);
+    P.Fourier(N,"complete");
+    Q.Fourier(N,"complete");
+    for (int i=0;i<N;i++){
+        result[i] = N*
+    }
 };

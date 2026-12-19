@@ -51,6 +51,7 @@ class FTVector:public std::vector<Complexe>{
 
     public:
         FTVector(); // Vecteur vide
+        FTVector(int); // Vecteur de taille donné
         FTVector(Complexe (*)(double), int n=0); //Affectation à une fonction pour effectuer la transformée de fourier
         FTVector(const vector<Complexe>&); //Vecteur sur lequel appliquer la transformée de fourier (inverse ou non)
         FTVector(const FTVector&);  //par copie
@@ -67,6 +68,20 @@ class FTVector:public std::vector<Complexe>{
 
         void save(const std::string filename) const;
 };
+
+
+
+
+class Polynome:public FTVector{
+    public:
+        Polynome(FTVector&);
+        Polynome(const int);
+
+        Polynome prodNaif(const& Polynome) const;
+        Polynome operator*(const& Polynome) const;
+};
+
+Polynome prod2PolyFFT(Polynome,Polynome);
 
 
 #endif
