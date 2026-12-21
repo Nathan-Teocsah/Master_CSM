@@ -47,15 +47,15 @@ Complexe Complexe::operator*(const Complexe& z) const{
     return Complexe(re*z.re-im*z.im,re*z.im+im*z.re);
 };
 
-Complexe Complexe::operator/(const Complexe& z) const{
-    if (z==0){//On throw une erreur lorsque l'on divise par 0
+Complexe Complexe::operator/(const Complexe& z) const {
+    if (z == Complexe(0))
         throw Complexe_error();
-    }
+
     double norme2 = z.re*z.re + z.im*z.im;
-    double a = re * z.re - im * z.im;
-    double b = im * z.re - z.im * re;
-    return Complexe(a/norme2,b/norme2);
-};
+    double a = (re*z.re + im*z.im) / norme2;
+    double b = (im*z.re - re*z.im) / norme2;
+    return Complexe(a,b);
+}
 
 Complexe& Complexe::operator+=(const Complexe& z){
     re +=z.re;
@@ -67,20 +67,21 @@ Complexe& Complexe::operator-=(const Complexe& z){
     im -= z.im;
     return *this;
 };
-Complexe& Complexe::operator*=(const Complexe& z){
-    re *=z.re;
-    im *= z.im;
+Complexe& Complexe::operator*=(const Complexe& z) {
+    double a = re*z.re - im*z.im;
+    double b = re*z.im + im*z.re;
+    re = a;
+    im = b;
     return *this;
 };
-Complexe& Complexe::operator/=(const Complexe& z){
-    if (z==0){//On throw une erreur lorsque l'on divise par 0
-        throw Complexe_error();
-    }
+Complexe& Complexe::operator/=(const Complexe& z) {
     double norme2 = z.re*z.re + z.im*z.im;
-    re = (re * z.re - im * z.im)/norme2;
-    im = (im * z.re - z.im * re)/norme2;
+    double a = (re*z.re + im*z.im) / norme2;
+    double b = (im*z.re - re*z.im) / norme2;
+    re = a;
+    im = b;
     return *this;
-};
+}
 bool Complexe::operator==(const Complexe& z) const{
     if (re==z.re && im==z.im) return true;
     return false;
@@ -93,39 +94,25 @@ bool Complexe::operator!=(const Complexe& z) const{
 
 /*============ CLASSE TFOURIER ============*/
 
-FTVector::FTVector():f(nullptr),poly(vector<Complexe>(0)){};
+FTVector::FTVector():f(nullptr),vector<Complexe>(0){};
 
-FTVector::FTVector(int n):f(nullptr),poly(vector<Complexe>(n,0)){};
+FTVector::FTVector(int n):f(nullptr),vector<Complexe>(n,0){};
 
-FTVector::FTVector(Complexe (*f)(double),int n):f(f){
-    if (n==0)
-        poly = vector<Complexe>(0);
-    else
-        for (int i=0;i<n;i++)
-            poly.push_back(f((double) i/n));
+FTVector::FTVector(Complexe (*f)(double),int n):f(f),vector<Complexe>(n){
+    for (int i=0;i<n;i++)
+        (*this)[i] = f((double) i/n);
 };
 
-FTVector::FTVector(const vector<Complexe>& poly):f(nullptr),poly(poly){};  
-FTVector::FTVector(const FTVector& V):f(V.f){
-    if (f==nullptr)
-        poly = V.poly;
-    else
-        poly = vector<Complexe>(0);
-}; 
-
-
-FTVector::~FTVector(){
-    poly.clear();
-};
+FTVector::FTVector(const vector<Complexe>& poly):f(nullptr),vector<Complexe>(poly){};  
 
 
 void FTVector::Initialize(int& n){
-    if (poly.size()!=0)
-        n = poly.size();
+    if ((*this).size()!=0)
+        n = (*this).size();
     else if (n!=0 && f!=nullptr){
-        poly = vector<Complexe>(n);
+        (*this) = vector<Complexe>(n);
         for (int i=0;i<n;i++)
-            poly[i] = f((double) i/n)/n;            
+            (*this)[i] = f((double) i/n)/n;            
     }
     else{
         cout << "Information manquante pour appliquer la transformee de fourier discrete." << endl;
@@ -139,78 +126,76 @@ void FTVector::DiscreteFourier(int n){
     for (int i = 0; i<n;i++)
         for (int j=0;j<n;j++){
             Complexe coef(0,-2*M_PI*i*j/n);
-            poly_transforme[i] += poly[j]*coef.exp();
+            poly_transforme[i] += (*this)[j]*coef.exp();
         }
-    poly = poly_transforme;
+    (*this) = poly_transforme;
 };
 
 void FTVector::DiscreteFourierInverse(){
-    if (poly.size()==0){
+    if ((*this).size()==0){
         cout << "Il faut d'abord fournir le vecteur d'un signal" << endl;
         return;
     }
 
-    int n = poly.size();
+    int n = (*this).size();
     vector<Complexe> poly_transforme(n);
     for (int i = 0; i<n;i++)
         for (int j=0;j<n;j++){
             Complexe coef(0,2*M_PI*i*j/n);
-            poly_transforme[i] += poly[j]*coef.exp()/n;
+            poly_transforme[i] += (*this)[j]*coef.exp()/n;
         }
-    poly = poly_transforme;
+    (*this) = poly_transforme;
 };
 
-FTVector& FTVector::operator=(const FTVector& V){
-    poly = V.poly;
-    return *this;
-};
 
-Complexe& FTVector::operator[](const int i){
-    return poly[i];
-};
+void FTVector::FastFourier(int fin,int debut,int iter,vector<Complexe>* p_poly){
+    if (iter == 1)
+        FTVector::Initialize(fin);
 
-int FTVector::size(){
-    return poly.size();
-}
-
-void FTVector::FastFourier(int fin, int debut, int iter, vector<Complexe>* p_poly){
-    if (iter==1)  
-        (*this).FTVector::Initialize(fin);
-
-    if (fin==1){
-        (*p_poly).push_back(poly[debut]);
+    // Cas de base : vecteur de taille 1
+    if (fin == 1){
+        if (iter != 1)
+            p_poly->push_back((*this)[debut]);
         return;
     }
 
-    int Ns2 = int(fin/2);
-    vector<Complexe> pair,impair;
+    int Ns2 = fin / 2;
 
-    (*this).FastFourier(Ns2, debut, 2*iter, &pair);
-    (*this).FastFourier(Ns2, debut+iter, 2*iter, &impair);
-    if (iter!=1){
-        *p_poly = vector<Complexe>(fin);
-        for (int k=0;k<Ns2;k++){
+    vector<Complexe> pair, impair;
+    // Transformees des indices pairs et impairs
+    FastFourier(Ns2, debut, 2*iter, &pair);
+    FastFourier(Ns2, debut+iter, 2*iter, &impair);
+
+    if (iter != 1)
+    {
+        p_poly->resize(fin);
+
+        for (int k = 0; k < Ns2; k++)
+        {
             Complexe p = pair[k];
-            Complexe q = Complexe(0,-2*M_PI*k/fin).exp()*impair[k];
-            (*p_poly)[k] = p+q;
-            (*p_poly)[k+Ns2] = p-q;
-        }    
+            Complexe q = Complexe(0, -2*M_PI*k/fin).exp()*impair[k];
+
+            (*p_poly)[k] = p + q;
+            (*p_poly)[k+Ns2] = p - q;
+        }
     }
     else
-        for (int k=0;k<Ns2;k++){
+        for (int k = 0; k < Ns2; k++)
+        {
             Complexe p = pair[k];
-            Complexe q(0,-2*M_PI*k/fin);
-            q*=impair[k];
-            poly[k] = p+q;
-            poly[k+Ns2] = p-q;
-        } 
+            Complexe q = Complexe(0, -2*M_PI*k/fin).exp()*impair[k];
+
+            (*this)[k] = p + q;
+            (*this)[k+Ns2] = p - q;
+        }
 };
 
+
 void FTVector::Fourier(int n,const string cas){
-    if (poly.size()!=0){
-        if (n>poly.size())
-            poly.resize(n);
-        n = poly.size();
+    if ((*this).size()!=0){
+        if (n>(*this).size())
+            (*this).resize(n);
+        n = (*this).size();
     }
 
     if (cas==""){
@@ -229,14 +214,12 @@ void FTVector::Fourier(int n,const string cas){
     }
     else if(cas=="complete"){
         if (pow(2,int(log2(n)))!=n){
-            int new_n = pow(2,int(log2(n))+1);
-            cout << "--> Rajout de "<< new_n-n << "zeros à la fin du vecteur fourni." <<endl;
-            for (int i=0;i<new_n-n;i++)
-                poly.push_back(0);
-            FTVector::DiscreteFourier(n);
+            int old_n = n;
+            n = pow(2,int(log2(n))+1);
+            cout << "--> Rajout de "<< n-old_n << "zeros à la fin du vecteur fourni." <<endl;
+            (*this).resize(n,Complexe());
         }
-        else
-            FTVector::FastFourier(n);
+        FTVector::FastFourier(n);
     }
     else if (cas=="discrete"){
         FTVector::DiscreteFourier(n);
@@ -253,41 +236,60 @@ void FTVector::FourierInverse(){
 };
 
 void FTVector::save(const std::string filename) const{
-    if (poly.size()==0){
+    if ((*this).size()==0){
         cout << "il faut fournir un signal à enregistrer" <<endl;
     }
     ofstream fic(filename, ios::out);
-    fic << poly.size() << endl;
-    for (int i=0; i<poly.size();i++)
-        fic << poly[i].real() << "+i"<<poly[i].imag() << endl;
+    fic << (*this).size() << endl;
+    for (int i=0; i<(*this).size();i++)
+        fic << (*this)[i].real() << "+i"<<(*this)[i].imag() << endl;
 };
 
 
 /*=============== POLYNOME ===========*/
 
+Polynome::Polynome():FTVector(){};
 Polynome::Polynome(FTVector& V):FTVector(V){};
 Polynome::Polynome(const int n):FTVector(n){};
 
-Polynome Polynome::prodNaif(const& Polynome P)const{
-    int N = (P.size()>(*this).size())?P.size():(*this).size();
+
+Polynome Polynome::prodNaif(const Polynome& P) const{
+    if (size() == 0 || P.size() == 0)
+        return Polynome();
+    int N = size() + P.size() - 1;
     Polynome result(N);
-    for (int i=0;i<N;i++)
-        for (int j=0;j<=i;j++){
-            Complexe p = (j<P.size())?P[j]:0;
-            Complexe q = (N-1-j<(*this).size())?(*this)[N-1-j]:0;
-            result[i]+=p*q;
-        }
+    for (int i = 0; i < (int)size(); i++)
+        for (int j = 0; j < (int)P.size(); j++)
+            result[i+j] += (*this)[i] * P[j];
     return result;
 };
 
-Polynome Polynome::operator*(const& Polynome p)const{
+Polynome Polynome::operator*(const Polynome& p) const {
+    if (size() == 0 || p.size() == 0)
+        return Polynome();
+    // Nombre de coefficients du produit
+    int L = size() + p.size() - 1;
+    // Copies des polynômes
     Polynome P(p);
-    Polynome Q((*this));
-    int N = (P.size()>Q.size())?P.size():Q.size();
+    Polynome Q(*this);
+
+    // Transformées de Fourier rapides
+    P.Fourier(L, "complete");
+    Q.Fourier(L, "complete");
+    int N = P.size();
+    // Produit terme à terme
     Polynome result(N);
-    P.Fourier(N,"complete");
-    Q.Fourier(N,"complete");
-    for (int i=0;i<N;i++){
-        result[i] = N*
-    }
+    for (int i = 0; i < N; i++)
+        result[i] = P[i] * Q[i];
+
+    // Transformée de Fourier inverse
+    result.FourierInverse();
+    // Conservation des coefficients utiles
+    result.resize(L);
+    return result;
+}
+
+
+Polynome prod2PolyFFT(Polynome P1,Polynome P2){
+    return P1*P2;
 };

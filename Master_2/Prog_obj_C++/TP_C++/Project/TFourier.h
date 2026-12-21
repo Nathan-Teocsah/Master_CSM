@@ -41,26 +41,18 @@ class Complexe{
 
 class FTVector:public std::vector<Complexe>{
     private:
-        vector<Complexe> poly;
         Complexe (*f)(double); //fonction périodique (de période 1 par défaut), sur laquelle on va appliquer la transformée de fourier
     
         void Initialize(int&);
         void DiscreteFourier(int n=0);
         void DiscreteFourierInverse();
-        void FastFourier(int fin=0, int debut = 0, int iter = 1,vector<Complexe>* tmp_poly = nullptr);
+        void FastFourier(int fin=0, int debut = 0, int iter = 1, vector<Complexe>* tmp_poly = nullptr);
 
     public:
         FTVector(); // Vecteur vide
         FTVector(int); // Vecteur de taille donné
         FTVector(Complexe (*)(double), int n=0); //Affectation à une fonction pour effectuer la transformée de fourier
         FTVector(const vector<Complexe>&); //Vecteur sur lequel appliquer la transformée de fourier (inverse ou non)
-        FTVector(const FTVector&);  //par copie
-
-        ~FTVector();//destructeur        
-
-        FTVector& operator=(const FTVector&);
-        Complexe& operator[](const int);
-        int size();
 
         void Fourier(const int n = 0, const std::string cas="");
         void Fourier(const std::string cas);
@@ -74,11 +66,12 @@ class FTVector:public std::vector<Complexe>{
 
 class Polynome:public FTVector{
     public:
+        Polynome();
         Polynome(FTVector&);
         Polynome(const int);
 
-        Polynome prodNaif(const& Polynome) const;
-        Polynome operator*(const& Polynome) const;
+        Polynome prodNaif(const Polynome&) const;
+        Polynome operator*(const Polynome&) const;
 };
 
 Polynome prod2PolyFFT(Polynome,Polynome);
