@@ -40,6 +40,6 @@ int main(int argc, char **argv) {
     } 
     cloud.save();
     if (rank==0)
-         cout << "\n---> Le temps moyen de calcul est :" << temps_moyen/nb_pas_temps*1000 << " ms."<<endl;
+         cout << "\n---> Le temps moyen de calcul est : " << temps_moyen/nb_pas_temps*1000 << " ms."<<endl;
     MPI_Finalize();   
 }

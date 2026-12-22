@@ -15,13 +15,14 @@ class cloud_particle:public particule{
         std::vector<particule> cloud_tampon; // Ensemble des positions et masses des particules transmise dans le tampon (structuration de cloud_tampon)
         std::vector<double> vitesse_tampon; // vecteur qui contient les particules qui vont "voyager" d'un processus à l'autre
         
-
         double R; // rayon de la sphère dans laquelle évolue les particules
         double time; // temps courant
         double dt; // pas de temps
         double M_total; // masse totale du nuage
         vect energie_cinetique;
         vect energie_potentielle;
+        vect cinetic_moment;
+        vect movement_quantity;
         vect RayonRMS;
         
         int recv_mpi;
@@ -34,6 +35,7 @@ class cloud_particle:public particule{
         std::vector<vect3> v12; //vitesse au temps 1/2
         vect3 r_CM; // Centre de masse
         vect3 force; // Variable déclarée une fois pour éviter d'avoir à attribuer de la mémoire pour chaque calcu de force.
+        vect3 mov_quant0, cinetic_mom0;
         double cpot; // nescessaire pour le calcul de l'énergie potentiel par l'algorithme en anneau
         double epsilon; // constante de lissage
         double epsilon_carre;
@@ -46,6 +48,7 @@ class cloud_particle:public particule{
         void Algorithme_Anneau(std::vector<void (cloud_particle::*)()>);
         void Compute_cinetic();
         void save(const vect&,const std::string&);
+        void invariant_vector();
     public:
         cloud_particle(int, const double, const double, const double R=1, const double M=1); // créé N particule uniformément dans une sphère de rayon R
 
@@ -58,8 +61,6 @@ class cloud_particle:public particule{
         double t();
         double rayon_rms();
         void save();
-
-        particule& operator[](int);
 };
 
 #endif

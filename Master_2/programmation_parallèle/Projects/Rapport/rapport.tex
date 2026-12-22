@@ -1,0 +1,95 @@
+\documentclass[12pt,a4paper]{article}
+
+\makeatletter
+\def\input@path{{/home/maenwe/Master_CSM/modèle_cours_latex}}
+\makeatother
+
+\usepackage{rapport}
+\graphicspath{{images}}
+\begin{document}
+	\pagenumbering{gobble}
+	\begin{titlepage}
+		\centering
+		
+		% Logo
+		\begin{figure}[h]
+			\centering
+			% Ajustez la largeur si besoin (ex: 0.4 ou 0.6)
+			\includegraphics[width=0.5\textwidth]{/home/maenwe/Master_CSM/modèle_cours_latex/logo.jpg} 
+		\end{figure}
+		
+		\vspace{2cm}
+		
+		% Filet horizontal du haut
+		\rule{\linewidth}{0.5mm} \\[0.4cm]
+		
+		% Titre
+		{\color{bleuTitre} \Huge \bfseries Problème à $N$ corps.} \\[0.4cm]
+		
+		% Filet horizontal du bas
+		\rule{\linewidth}{0.5mm}
+		
+		\vspace{1.5cm}
+		
+		{\Large \textbf{Rapport}}
+		
+		\vfill
+		
+		% Bloc Informations
+		\begin{minipage}{0.45\textwidth}
+			\begin{flushleft} \large
+				\textbf{Enseignant :} \\
+				Mme. Mariko \textsc{DUNSEATH}\\
+				M. Antonio \textsc{MUCHERINO}
+			\end{flushleft}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.45\textwidth}
+			\begin{flushright} \large
+				\textbf{Étudiant :} \\
+				Nathan \textsc{HASCOET}
+			\end{flushright}
+		\end{minipage}
+		
+		\vspace{2cm}
+		
+		% Date
+		{\large \today}
+		
+	\end{titlepage}
+	
+	\newpage
+	\pagenumbering{arabic}
+	\setcounter{page}{1}
+	
+	\section{Introduction}
+	 L'objectif est issu de simuler $N$ particule ayant une interaction attractive (la gravité). De coder une version séquentielle et une version paralléliser de cette simulation. Cette simulation est basée sur l'intégrateur de Verlet Vitesse.
+	 
+	 \section{Structure du code}
+	 
+	 Le code se structure en 4 classes triées par ordre d'héritage :
+	 \begin{enumerate}
+	 	\item \textbf{vect} et \textbf{vect3}
+	 	\item \textbf{particule}
+	 	\item \textbf{cloud\_particle}
+	 \end{enumerate}
+	 
+	 La classe \textbf{vect} hérite de la classe \textbf{vector<double>} pour pouvoir additionner de manière naturelle deux vecteurs dynamiques. La classe \textbf{vect3} était au départ hérité de \textbf{array<double,3>}, mais pour pouvoir paralléliser efficacement le code, j'ai choisi de le voir comme un visualiseur d'un pointeur \textbf{p\_vec} déjà alloué (de sorte que \textbf{*p\_vec}, \textbf{*(p\_vec+1)} et \textbf{*(p\_vec+2)} sont des espaces mémoire alloués) pour ne pas à avoir à redéclarer une copie de vecteurs inutilement. En pratique ce vecteur est utilisé de la manière suivante :
+	 \begin{enumerate}
+	 	\item Étant donné un vecteur \textbf{vector<double> tampon(3n)}
+	 	\item On déclare $n$ vecteur $v$ de type \textbf{vect3} tel que \textbf{v.p\_vec = tampon.data() + 3*i}
+	 \end{enumerate}
+	 Ainsi toute modification des valeurs présentes dans \textbf{tampon} sera toujours manipulable par les vecteurs de type \textbf{vect3}. Cela permet ainsi de faire les opérations usuelles sur les vecteurs de dimension 3 stockés dans le vecteur ligne \textbf{tampon} tout en transmettant simplement le \textbf{tampon} via \textbf{OpenMPI} aux autres processus et évitant ainsi une nouvelle boucle sur \textbf{n} à chaque fois que les valeurs du tampon changent.
+	 
+	 \par La classe \textbf{particule} est la classe qui contient toutes les caractéristiques d'une particule donnée :
+	 \begin{enumerate}
+	 	\item Masse (\textbf{double*})
+	 	\item Position (\textbf{vect3})
+	 	\item Vitesse (\textbf{vect3})
+	 	\item Accélération (\textbf{vect3})
+	 \end{enumerate} 
+	 Le fait d'utiliser le type \textbf{vect3} pour chacun des 3 vecteurs associés à la particule et d'utiliser un pointeur pour la masse, permet de déclarer une unique fois les particules associées au \textbf{tampon}. Cette astuce permet ainsi de manipuler de manière plus naturelle les données présentes dans le tampon sans pour autant perdre en temps de calcul pour des des attributions de vecteurs et de réels. Cette astuce a cependant un coup, il faut que le \textbf{tampon} ne change pas de taille car cela demanderai de ré-attribuer les \textbf{vect3} au bon endroit de la mémoire, ce qui ferait perdre le gain précédemment évoqué. Pour cela on donne une variable membre de \textbf{cloud\_particle} donnant la taille du tampon qui est utilisé réellement utilisé. La classe \textbf{cloud\_particle} est la classe qui contient l'état à un temps \textbf{t} du nuage de particule et contient une fonction membre \textbf{update} permettant d'actualiser les postions, vitesses et accélérations de chaque particules au pas suivant.
+	 
+	 \par La classe \textbf{cloud\_particle} contient la fonction membre \textbf{affiche\_terminal()} qui permet d'afficher dans un terminal les particules projetées dans le plan $(e_x,e_y)$ et dans le plan $(e_x,e_z)$, où $(e_x,e_y,e_z)$ est la base canonique de $\R^3$
+	
+\end{document}

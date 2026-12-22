@@ -106,3 +106,11 @@ vect3& vect3::operator/=(double l)       { for (int i=0;i<3;i++) p_vec[i] /= l; 
 
 double vect3::norm2() const { return p_vec[0]*p_vec[0] + p_vec[1]*p_vec[1] + p_vec[2]*p_vec[2]; }
 double vect3::norm() const  { return std::sqrt(norm2()); }
+
+vect3 vect3::operator^(const vect3& v) const {
+    vect3 r;
+    r[0] = (*this)[1]*v[2] - (*this)[2]*v[1];
+    r[1] = (*this)[2]*v[0] - (*this)[0]*v[2];
+    r[2] = (*this)[0]*v[1] - (*this)[1]*v[1];
+    return r;
+}

@@ -13,6 +13,8 @@ using namespace std;
 
 /*======== CLOUD ==========*/
 
+// ------------ INITIALISATION --------------------
+
 cloud_particle::cloud_particle(int N, const double dt, const double epsilon, const double R, const double M_total):
                                             time(0),R(R),M_total(M_total),dt(dt),
                                             epsilon(epsilon),
@@ -80,7 +82,7 @@ cloud_particle::cloud_particle(int N, const double dt, const double epsilon, con
 };
 
 
-
+//---------------------- CALCUL DE FORCES ET ACCELERATIONS ------------------------------------
 
 void cloud_particle::Compute_Force(const int I, const int J){
     const auto& dist = cloud_tampon[J].r()-cloud[I].r(); // On calcul les forces entre le tampon et le bloc géré par le processus rang_mpi
@@ -117,6 +119,8 @@ void cloud_particle::Compute_tampon_acceleration(){
     }
 };
 
+
+//---------------- CALCUL DE L'ENERGIE POTENTIELLE ET CINETIQUE ---------------------
 void cloud_particle::Compute_tampon_potentiel(){
     int N = cloud.size();
 
@@ -136,6 +140,48 @@ void cloud_particle::Compute_tampon_potentiel(){
                 cpot -= cloud[i].m()*cloud_tampon[j].m()*G/sqrt(coef+epsilon_carre);
             }
 };
+
+void cloud_particle::Compute_cinetic(){
+    int N = size();
+    double cin=0;
+    for (int i=0;i<N;i++){
+        cin += 0.5*cloud[i].m()*cloud[i].v().norm2();
+    }
+    energie_cinetique.push_back(cin);
+};
+
+//-------------- CALCUL DE LA QUANTITE DE MOUVEMENT et DU MOMENT CINETIQUE -------------------
+
+void cloud_particle::invariant_vector(){
+    int N = size();
+    vect3 mov_quant, cinetic_mom;
+    vect3 loc_mov_quant, loc_cinetic_mom;
+    for (int i=0; i< N; i++){
+        loc_mov_quant += cloud[i].m()*cloud[i].v();
+        loc_cinetic_mom += cloud[i].m()*(cloud[i].r()^cloud[i].v());
+    }
+
+    MPI_Allreduce(loc_mov_quant.data(), mov_quant.data(),
+                    3,
+                    MPI_DOUBLE,
+                    MPI_SUM,
+                    MPI_COMM_WORLD);
+    MPI_Allreduce(loc_cinetic_mom.data(), cinetic_mom.data(),
+                    3,
+                    MPI_DOUBLE,
+                    MPI_SUM,
+                    MPI_COMM_WORLD);
+    if (cinetic_moment.size()==0){
+        cinetic_mom0 = cinetic_mom;
+        mov_quant0 = mov_quant;
+    }
+
+    cinetic_moment.push_back((cinetic_mom-cinetic_mom0).norm());
+    movement_quantity.push_back((mov_quant-mov_quant0).norm());
+}
+
+
+//------------------------ ALGORITHME EN ANNEAU ------------------------
 
 void cloud_particle::Algorithme_Anneau(vector<void (cloud_particle::*)()> Operateurs){
     for (auto operateur : Operateurs)
@@ -182,8 +228,7 @@ void cloud_particle::Algorithme_Anneau(vector<void (cloud_particle::*)()> Operat
 };
 
 
-
-
+//---------------------- MISE A JOUR DU NUAGE DE PARTICULE -----------------------
 void cloud_particle::update(){
     int N = cloud.size();
     //on initialise l'énergie potentielle :
@@ -204,6 +249,7 @@ void cloud_particle::update(){
     // enregistre l'énergie potentielle :
     energie_potentielle.push_back(cpot);
 
+    invariant_vector();
     Compute_cinetic();
     compute_rayon_rms();
     time += dt;
@@ -211,7 +257,7 @@ void cloud_particle::update(){
 
 
 
-
+// --------------- Calcul du Rayon RMS --------------------------
 
 void cloud_particle::Centre_mass_tampon(){
     // Calcul du centre de masse
@@ -246,14 +292,6 @@ void cloud_particle::compute_rayon_rms(){
 
 double cloud_particle::rayon_rms(){return RayonRMS.back();};
 
-void cloud_particle::Compute_cinetic(){
-    int N = cloud.size();
-    double cin=0;
-    for (int i=0;i<N;i++){
-        cin += 0.5*cloud[i].m()*cloud[i].v().norm2();
-    }
-    energie_cinetique.push_back(cin);
-};
 
 
 
@@ -261,12 +299,7 @@ void cloud_particle::Compute_cinetic(){
 
 
 
-
-
-
-particule& cloud_particle::operator[](int i){
-    return cloud[i];
-};
+//------------------ FONCTION D'AFFICHAGES ET ACCESSEURS -----------------------------
 
 int cloud_particle::size(){return cloud.size();};
 
@@ -362,6 +395,9 @@ void cloud_particle::affiche_terminal() {
 
 
 
+
+//------------------------ ENREGISTREMENT DE DONNEES --------------------------
+
 void cloud_particle::save(const vect& valeurs, const std::string& title){
 
     if (valeurs.empty()){
@@ -408,5 +444,7 @@ void cloud_particle::save(){
     save(potentiel_mpi, "Energie potentielle");
     save(cinetique_mpi+potentiel_mpi, "Energie totale");
     save(RayonRMS, "Rayon RMS");
+    save(cinetic_moment, "Moment cinetique");
+    save(movement_quantity, "Quantite de mouvement");
 };
 

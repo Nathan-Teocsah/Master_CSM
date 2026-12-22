@@ -59,6 +59,8 @@ public:
 
     double norm2() const;
     double norm() const;
+
+    vect3 operator^(const vect3&) const;
 };
 vect3 operator*(double, const vect3& );
 
