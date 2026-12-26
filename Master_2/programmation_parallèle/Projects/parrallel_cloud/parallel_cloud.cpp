@@ -6,6 +6,8 @@
 #include <fstream>
 #include <iomanip>
 #include <string>
+#include <sys/ioctl.h>
+#include <unistd.h>
 #include "mpi.h"
 #include "parallel_cloud.h"
 using namespace std;
@@ -306,19 +308,34 @@ int cloud_particle::size(){return cloud.size();};
 double cloud_particle::t(){return time;};
 
 
+void taille_terminal(int& lignes, int& colonnes) {
+    struct winsize w;
+    ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
+
+    lignes = w.ws_row;
+    colonnes = w.ws_col;
+}
 void cloud_particle::affiche_terminal() {
-    double step = 0.05;
     double xmin = -1;
     double xmax = 1;
     double ymin = -1;
-    double ymax = 1;
+    double ymax = 1;    
 
-    int nx = (xmax-xmin)/step;
-    int ny = (ymax-ymin)/step;
+    int lignes, colonnes;
+    taille_terminal(lignes, colonnes);
+
+    // On réserve de la place pour les bordures
+    int ny = lignes - 3;
+
+    // Deux projections côte à côte
+    int nx = (colonnes - 6) / 4;
+
+    double stepx = (xmax - xmin) / nx;
+    double stepy = (ymax - ymin) / ny;
 
     vector<unsigned char> graph(2*nx*ny, 0);
 
-    int n = cloud.size();
+    int n = size();
 
     for (int i = 0; i < n; i++) {
 
@@ -326,8 +343,8 @@ void cloud_particle::affiche_terminal() {
         if (cloud[i].x() >= xmin && cloud[i].x() <= xmax &&
             cloud[i].y() >= ymin && cloud[i].y() <= ymax) {
 
-            int I = min(nx-1, int((cloud[i].x()-xmin)/step));
-            int J = min(ny-1, int((cloud[i].y()-ymin)/step));
+            int I = min(nx-1, int((cloud[i].x()-xmin)/stepx));
+            int J = min(ny-1, int((cloud[i].y()-ymin)/stepy));
 
             graph[I+nx*J] = 1;
         }
@@ -336,8 +353,8 @@ void cloud_particle::affiche_terminal() {
         if (cloud[i].x() >= xmin && cloud[i].x() <= xmax &&
             cloud[i].z() >= ymin && cloud[i].z() <= ymax) {
 
-            int I = min(nx-1, int((cloud[i].x()-xmin)/step));
-            int J = min(ny-1, int((cloud[i].z()-ymin)/step));
+            int I = min(nx-1, int((cloud[i].x()-xmin)/stepx));
+            int J = min(ny-1, int((cloud[i].z()-ymin)/stepy));
 
             graph[nx*ny+I+nx*J] = 1;
         }
@@ -370,16 +387,16 @@ void cloud_particle::affiche_terminal() {
     for (int i = 0; i < 2*(nx+1); i++)
         cout << "--";
     cout << endl;
-    for (int i = 0; i < nx; i++) {
+    for (int j = 0; j < ny; j++) {
         cout << "|";
-        for (int j = 0; j < ny; j++) {
+        for (int i = 0; i < nx; i++) {
             if (graph[i+nx*j])
                 cout << "-X";
             else
                 cout << "  ";
         }
         cout << "||";
-        for (int j = 0; j < ny; j++) {
+        for (int i = 0; i < nx; i++) {
             if (graph[nx*ny+i+nx*j])
                 cout << "-X";
             else

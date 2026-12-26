@@ -1,7 +1,7 @@
 \documentclass[12pt,a4paper]{article}
 
 \makeatletter
-\def\input@path{{/home/maenwe/Master_CSM/modèle_cours_latex}}
+\def\input@path{{/home/Nathan/Master_CSM/modèle_cours_latex}}
 \makeatother
 
 \usepackage{rapport}
@@ -15,7 +15,7 @@
 		\begin{figure}[h]
 			\centering
 			% Ajustez la largeur si besoin (ex: 0.4 ou 0.6)
-			\includegraphics[width=0.5\textwidth]{/home/maenwe/Master_CSM/modèle_cours_latex/logo.jpg} 
+			\includegraphics[width=0.5\textwidth]{/home/Nathan/Master_CSM/modèle_cours_latex/logo.jpg} 
 		\end{figure}
 		
 		\vspace{2cm}
@@ -90,6 +90,6 @@
 	 \end{enumerate} 
 	 Le fait d'utiliser le type \textbf{vect3} pour chacun des 3 vecteurs associés à la particule et d'utiliser un pointeur pour la masse, permet de déclarer une unique fois les particules associées au \textbf{tampon}. Cette astuce permet ainsi de manipuler de manière plus naturelle les données présentes dans le tampon sans pour autant perdre en temps de calcul pour des des attributions de vecteurs et de réels. Cette astuce a cependant un coup, il faut que le \textbf{tampon} ne change pas de taille car cela demanderai de ré-attribuer les \textbf{vect3} au bon endroit de la mémoire, ce qui ferait perdre le gain précédemment évoqué. Pour cela on donne une variable membre de \textbf{cloud\_particle} donnant la taille du tampon qui est utilisé réellement utilisé. La classe \textbf{cloud\_particle} est la classe qui contient l'état à un temps \textbf{t} du nuage de particule et contient une fonction membre \textbf{update} permettant d'actualiser les postions, vitesses et accélérations de chaque particules au pas suivant.
 	 
-	 \par La classe \textbf{cloud\_particle} contient la fonction membre \textbf{affiche\_terminal()} qui permet d'afficher dans un terminal les particules projetées dans le plan $(e_x,e_y)$ et dans le plan $(e_x,e_z)$, où $(e_x,e_y,e_z)$ est la base canonique de $\R^3$
+	 \par La classe \textbf{cloud\_particle} contient la fonction membre \textbf{affiche\_terminal()} qui permet d'afficher dans un terminal les particules projetées dans le plan $(e_x,e_y)$ et dans le plan $(e_x,e_z)$, où $(e_x,e_y,e_z)$ est la base canonique de $\R^3$. Le programme arrive à s'adapter à la taille du terminal.
 	
 \end{document}

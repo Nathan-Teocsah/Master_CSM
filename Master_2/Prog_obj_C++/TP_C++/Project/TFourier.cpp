@@ -267,13 +267,13 @@ Polynome Polynome::prodNaif(const Polynome& P) const{
 Polynome Polynome::operator*(const Polynome& p) const {
     if (size() == 0 || p.size() == 0)
         return Polynome();
-    // Nombre de coefficients du produit
+    // Nombre de coefficients maximum du produit
     int L = size() + p.size() - 1;
     // Copies des polynômes
     Polynome P(p);
     Polynome Q(*this);
 
-    // Transformées de Fourier rapides
+    // Transformées de Fourier rapides forcées (completion pas des zéros)
     P.Fourier(L, "complete");
     Q.Fourier(L, "complete");
     int N = P.size();
