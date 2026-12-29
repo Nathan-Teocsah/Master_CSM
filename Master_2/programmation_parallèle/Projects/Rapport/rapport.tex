@@ -5,6 +5,7 @@
 \makeatother
 
 \usepackage{rapport}
+\usepackage{subcaption}
 \graphicspath{{images}}
 \begin{document}
 	\pagenumbering{gobble}
@@ -40,7 +41,7 @@
 			\begin{flushleft} \large
 				\textbf{Enseignant :} \\
 				Mme. Mariko \textsc{DUNSEATH}\\
-				M. Antonio \textsc{MUCHERINO}
+				Mr. Antonio \textsc{MUCHERINO}
 			\end{flushleft}
 		\end{minipage}
 		\hfill
@@ -59,12 +60,62 @@
 	\end{titlepage}
 	
 	\newpage
+	\tableofcontents
+	\newpage
 	\pagenumbering{arabic}
 	\setcounter{page}{1}
 	
 	\section{Introduction}
 	 L'objectif est issu de simuler $N$ particule ayant une interaction attractive (la gravité). De coder une version séquentielle et une version paralléliser de cette simulation. Cette simulation est basée sur l'intégrateur de Verlet Vitesse.
 	 
+	 \section{Méthode Numérique}
+	 
+	 Pour ce simulateur d'interraction gravitationnelle entre $n$ particule nous utilisons l'intégrateur de Verlet vitesse qui peut être décrit comme suit. Étant donné la position $r_i(t)$, la vitesse $v_i(t)$ et l'accélération $a_i(t)$ de la $i$-ème particule au temps $t$. On calcul d'abord des vitesses intermédiaire $v_i(t+\dt/2)$ et les nouvelles positions :
+	 \begin{enumerate}
+	 	\item $v_i(t+\dt/2) = v_i(t) + \frac12 \dt a_i(t)$
+	 	\item $r_i(t+\dt) = r_i(t) + v_i(t+\dt/2)\dt$
+	 \end{enumerate}
+	 Pour calculer les pas suivant il est nécessaire de calculer les accélérations associées :
+	 \begin{equation}
+	 	a_i(t+\dt) = G\sum_{\underset{j\not=i}{j=1}}^n m_j\dfrac{r_j-r_i}{\left(|\!|r_j-r_i|\!|^2 + \varepsilon^2\right)^{3/2}},
+	 \end{equation}
+	 l'accélération est calculée avec un lissage de Plummer de longueur $\varepsilon \in [0.02,\,0.05]$ : cette constante permet d'éviter les singularités numériques lorsque deux particules se rapprochent. Une fois toutes les accélérations calculée on calcul les nouvelles vitesses :
+	 \begin{equation}
+	 	v_i(t+\dt) = v_i(t+\dt/2) + \frac12 dt a_i(t+\dt).
+	 \end{equation}
+	 
+	 L'intégrateur de Verlet vitesse conserve l'énergie, ie. l'énergie totale du système est constante : 
+	 \begin{equation}
+	 	U = -\sum_{i<j} \frac{Gm_im_j}{\sqrt{|\!|r_j-r_i|\!|^2 + \varepsilon^2}}
+	 \end{equation}
+	 , pour l'énergie potentielle et pour l'énergie cinétique :
+	 \begin{equation}
+	 	K = \sum_{i=1}^n \frac12 m_i |\!|v_i|\!|^2
+	 \end{equation}
+	 , et l'énergie totale est donc $E = K+U$. De plus le moment cinétique $L$ et la quantité de mouvement $P$ sont conservés par ce schéma :
+	 \begin{equation}
+	 	\mathbf{L} = \sum_{1=1}^n m_i r_i\wedge v_i,
+	 \end{equation}
+	 et,
+	 \begin{equation}
+	 	\mathbf P = \sum_{i=1}^n m_i v_i.
+	 \end{equation}
+	 
+	 \section{Algorithme en anneau}
+	 
+	 L'algorithme en anneau est une stratégie de parallélisation qui permet d'effectuer des calculs relativement à un tampon relativement à un bloc local attribué à un processeur. Les tampons sont des tableaux d'une certaine taille que les processeurs vont s'échanger.
+	 
+	 \textbf{\underline{Exemple :}} Avec 4 processeurs on peut représenter la situations avec le tableau suivant :
+	 \begin{tabular}{l|c|c|c|c}
+	 	& Proc. 1 & Proc. 2 & Proc. 3 & Proc. 4\\
+	 	Étape 1 & Tamp. 1 & Tamp. 2 & Tamp. 3 & Tamp. 4 \\
+	 	Étape 2 & Tamp. 4 & Tamp. 1 & Tamp. 2 & Tamp. 3 \\
+	 	Étape 3 & Tamp. 3 & Tamp. 4 & Tamp. 1 & Tamp. 2 \\
+	 	Étape 4 & Tamp. 2 & Tamp. 3 & Tamp. 4 & Tamp. 1
+	 \end{tabular}
+	 
+	 
+	 	 
 	 \section{Structure du code}
 	 
 	 Le code se structure en 4 classes triées par ordre d'héritage :
@@ -90,6 +141,93 @@
 	 \end{enumerate} 
 	 Le fait d'utiliser le type \textbf{vect3} pour chacun des 3 vecteurs associés à la particule et d'utiliser un pointeur pour la masse, permet de déclarer une unique fois les particules associées au \textbf{tampon}. Cette astuce permet ainsi de manipuler de manière plus naturelle les données présentes dans le tampon sans pour autant perdre en temps de calcul pour des des attributions de vecteurs et de réels. Cette astuce a cependant un coup, il faut que le \textbf{tampon} ne change pas de taille car cela demanderai de ré-attribuer les \textbf{vect3} au bon endroit de la mémoire, ce qui ferait perdre le gain précédemment évoqué. Pour cela on donne une variable membre de \textbf{cloud\_particle} donnant la taille du tampon qui est utilisé réellement utilisé. La classe \textbf{cloud\_particle} est la classe qui contient l'état à un temps \textbf{t} du nuage de particule et contient une fonction membre \textbf{update} permettant d'actualiser les postions, vitesses et accélérations de chaque particules au pas suivant.
 	 
-	 \par La classe \textbf{cloud\_particle} contient la fonction membre \textbf{affiche\_terminal()} qui permet d'afficher dans un terminal les particules projetées dans le plan $(e_x,e_y)$ et dans le plan $(e_x,e_z)$, où $(e_x,e_y,e_z)$ est la base canonique de $\R^3$. Le programme arrive à s'adapter à la taille du terminal.
+	 \par La classe \textbf{cloud\_particle} contient la fonction membre \textbf{affiche\_terminal()} qui permet d'afficher dans un terminal les particules projetées dans le plan $(e_x,e_y)$ et dans le plan $(e_x,e_z)$, où $(e_x,e_y,e_z)$ est la base canonique de $\R^3$. Le programme arrive à s'adapter à la taille du terminal. De plus le programme n'affiche que les particules présentes dans le carré $[-1,\,1] e_1 + [-2,\,1]e_2$.
+	 
+	 La fonction \textbf{Algorithme\_Anneau} prend en argument une liste de fonctions. Ces fonctions correspondent aux opérateurs que l'on souhaite appliquer lors de l'utilisation de l'algorithme en anneau. Cette structure provient de l'observation suivante : lors du calcul de l'accélération au pas suivant, il est possible de calculer l'énergie potentielle puisque nous n'avons besoin que des nouvelles positions et des masses des particules, cela évite ainsi d'appliquer plusieurs fois l'algorithme en anneau inutilement.
+	 
+	 La fonction \textbf{rayon\_RMS} utilise elle aussi l'algorithme en anneau pour calculer le centre de masse. On fait cela car pour pouvoir calculer le rayon moyen quadratique chaque processeurs doit avoir en sa possession le centre de masse du système pour calculer le rayon quadratique moyen (RMS) du nuage.
+	 
+	 \section{Quantités conservés}
+	 
+	 \vspace{-.5cm}
+	 
+	 Étant donné que le système est clos, l'énergie totale doit être constante, ce qui est observé pour le nuage froid.
+	 \begin{figure}[h!]
+	 	\centering
+	 	\includegraphics[scale=.7]{energie.png}
+	 	\caption{Evolution de l'énergie du système.}
+	 \end{figure}
 	
+	On constate une évolution cohérente de l'énergie cinétique, au départ elle est à 0 puis elle augmente au fur et à mesure que le nuage se contracte et l'énergie potentielle diminue dans la même proportion permettant de constater que les particules se rapprochent entre elles. 
+	
+	On peut de plus constater que le nuage s'effondre à l'aide du rayon RMS qui est la moyenne quadratique de la norme de la différence entre le centre de masse $R_{\mathrm{cm}}$ du nuage et de la position des particules $r_i$ : 
+	\begin{equation}
+		\mathrm{RMS} = \sqrt{\frac1n\displaystyle\sum_{i=0}^n |\!|r_i-r_{\mathrm{cm}}|\!|^2},
+	\end{equation}
+	l'évolution du rayon RMS permet de constater l'effondrement du nuage de particule :
+	\begin{figure}[h!]
+		\centering
+		\includegraphics[scale=.6]{rayon_rms.png}
+		\caption{Evolution du rayon RMS.}
+	\end{figure}
+	
+	De plus puisque, de nouveau le système est clos donc la quantité de mouvement et le moment cinétique doivent être constant :
+	\begin{figure}[h!]
+		\centering
+		\includegraphics[scale=.7]{moment_cinetique.png}
+		\caption{Evolution de la quantité $|\!|L(t)-L_0|\!|$.}
+	\end{figure}
+	
+	, où $L(t)$ est le moment cinétique à l'instant $t$. On constate que le moment cinétique reste constant à chaque itération. Ce qui est aussi le cas pour la quantité de mouvement $P(t)$ qui est clairement constante :
+	
+	\begin{figure}[h!]
+		\centering
+		\includegraphics[scale=.7]{Quantite_de_mouvement.png}
+		\caption{Evolution de la quantité $|\!|P(t)-P_0|\!|$.}
+	\end{figure}
+    Les simulations précédentes ont étés réalisés avec un coefficient de lissage $\varepsilon=0.02$, un pas de temps $\dt = 10^{-3}\,\mathrm{s.}$, 2000 particules et 1100 itérations, ce qui correspond à un temps final de $0.11 \,\mathrm{s.}$. Si on augmente le nombre d'itérations on observe que le nuage "rebondit" :
+	
+	\begin{figure}[h!]
+		\centering
+		\includegraphics[scale=.7]{rayon_RMS.png}
+		\caption{Evolution du rayon RMS.}
+	\end{figure}
+	
+	Ainsi on peut constater que l'effondrement du nuage s'effectue bien à $t_{\mathrm{final}} \simeq 1.11$. Le "rebond" du nuage après $1.11\,\mathrm{s.}$ peut s'expliquer par le fait que chaque particule possède une grande énergie cinétique et que la force gravitationnelle ne suffit plus à les maintenir en place. On peut ainsi supposer que la vitesse va diminuer et le nuage va se re-contracter. Ce qui n'est pas observé, en augmentant le temps on constate que les particules continues de s'éloigner et que l'énergie cinétique et potentielle se stabilisent au fur et à mesure que les particules s'éloignent et donc que les particule s'éloignent à vitesse constante.
+	
+	\begin{figure}[h!]
+		\centering
+		\begin{subfigure}{0.5\linewidth}
+			\includegraphics[scale=.5]{rayon_RMS2.png}
+			\caption{Rayon RMS.}
+		\end{subfigure}
+		\begin{subfigure}{0.4\linewidth}
+			\includegraphics[scale=.5]{energie2.png}
+			\caption{Energie.}
+		\end{subfigure}
+		\caption{Evolution jusqu'à $t_{\mathrm{final}} = 10\, \mathrm{s.}$}
+	\end{figure}
+	
+	, cela peut s'expliquer en partie par le fait que la force gravitationnelle inversement au carré de la distance. Il a de plus été observé que pour seulement deux particules on observe bien une re-contraction comme attendu mais dès 3 particules nous obtenons le même phénomène d'explosion du nuage :
+	
+	\begin{figure}[h!]
+		\centering
+		\begin{subfigure}{0.5\linewidth}
+			\includegraphics[scale=.5]{rayon_RMS_2p.png}
+			\caption{Avec 2 particules.}
+		\end{subfigure}
+		\begin{subfigure}{0.4\linewidth}
+		\includegraphics[scale=.5]{rayon_RMS_3p.png}
+		\caption{Avec 3 particules.}
+		\end{subfigure}
+		\caption{Evolution du Rayon RMS avec 2 ou 3 particules.}
+	\end{figure}
+	
+	Etant donné qu'une particule du nuage n'est pas un système fermé contrairement au nuage lui même, il se peut qu'une particule acquiert une énergie cinétique plus grande que l'énergie potentielle en valeur absolue et donc son énergie totale peut être positive. Ce peut notamment être le cas pour celle qui obtienne une très forte accélération lors de l'implosion.
+		
+	\textbf{\underline{Limite du modèle :}} Le modèle ne prend pas en compte les collisions entre les particules. La constante de lissage de Plummer introduit aussi des approximations de plu en plus importantes lorsque les particules se rapprochent.
+	
+	\section{Performance de calculs}
+	
+	Avec 12 coeurs logique (pour 6 coeurs physique) on obtient un temps de calcul de $15.64\,\mathrm{ms.}$ par pas de temps (cela inclue le calcul des vitesses, positions, accélérations, énergie cinétique et potentielle, rayon RMS, moment cinétique et quantité de mouvement) pour 2000 particules et un pas de temps de $\mathrm{dt} = 10^{-3}\,\mathrm{s.}$
 \end{document}

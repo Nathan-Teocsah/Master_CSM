@@ -1,0 +1,7 @@
+\babel@toc {french}{}\relax 
+\contentsline {section}{\numberline {1}Introduction}{1}{section.1}%
+\contentsline {section}{\numberline {2}Méthode Numérique}{1}{section.2}%
+\contentsline {section}{\numberline {3}Algorithme en anneau}{2}{section.3}%
+\contentsline {section}{\numberline {4}Structure du code}{2}{section.4}%
+\contentsline {section}{\numberline {5}Quantités conservés}{3}{section.5}%
+\contentsline {section}{\numberline {6}Performance de calculs}{6}{section.6}%

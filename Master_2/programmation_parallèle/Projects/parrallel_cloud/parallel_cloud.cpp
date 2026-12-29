@@ -177,7 +177,6 @@ void cloud_particle::invariant_vector(){
         cinetic_mom0 = cinetic_mom;
         mov_quant0 = mov_quant;
     }
-
     cinetic_moment.push_back((cinetic_mom-cinetic_mom0).norm());
     movement_quantity.push_back((mov_quant-mov_quant0).norm());
 }
@@ -211,8 +210,10 @@ void cloud_particle::Algorithme_Anneau(vector<void (cloud_particle::*)()> Operat
             (this->*operateur)();
     }
     // A ce niveau là donnees_tampon initialisé par rang_mpi est juste avant dans recv_mpi, 
+    
     // on remet tout le monde en face pour une mise à jour des tampons :
     //D'abord on récupère les infos
+    /*
     MPI_Sendrecv_replace(donnees_tampon.data(), n_max, MPI_DOUBLE,
                         send_mpi, 0,
                         recv_mpi, 0,
@@ -226,7 +227,7 @@ void cloud_particle::Algorithme_Anneau(vector<void (cloud_particle::*)()> Operat
                         MPI_COMM_WORLD, MPI_STATUS_IGNORE
                         );
     taille_tampon = info[0];
-    num_tampon = info[1];
+    num_tampon = info[1];*/    
 };
 
 
@@ -235,12 +236,16 @@ void cloud_particle::update(){
     int N = cloud.size();
     //on initialise l'énergie potentielle :
     cpot = 0;
+    // On remet à jour le tampon
+    taille_tampon = size();
+    num_tampon = rang_mpi;
     // Calcul des nouvelles positions
     for (int i=0;i<N;i++){
         v12[i] = cloud[i].v() + 0.5*dt*cloud[i].a();
         cloud[i].r() += dt*v12[i];
         cloud[i].a().set(0.0);
         cloud_tampon[i].r() = cloud[i].r();
+        cloud_tampon[i].m() = cloud[i].m();
     }
     // Calcul de l'accélération et de l'énergie potentielle par l'algorithme en anneau
     Algorithme_Anneau({&cloud_particle::Compute_tampon_acceleration, &cloud_particle::Compute_tampon_potentiel});
@@ -265,13 +270,13 @@ void cloud_particle::Centre_mass_tampon(){
     // Calcul du centre de masse
     for (int i = 0; i < taille_tampon; i++) 
         r_CM += cloud_tampon[i].m() * cloud_tampon[i].r();
-    r_CM /= M_total;
 }
 
 void cloud_particle::compute_rayon_rms(){
     // Calcul du centre de masse
     r_CM.set(0.0);
-    Algorithme_Anneau({&cloud_particle::Centre_mass_tampon});
+    Algorithme_Anneau({&cloud_particle::Centre_mass_tampon});    
+    r_CM /= M_total;
 
     // Calcul du rayon quadratique moyen
     double somme_loc = 0.0;
@@ -325,7 +330,7 @@ void cloud_particle::affiche_terminal() {
     taille_terminal(lignes, colonnes);
 
     // On réserve de la place pour les bordures
-    int ny = lignes - 3;
+    int ny = lignes - 5;
 
     // Deux projections côte à côte
     int nx = (colonnes - 6) / 4;

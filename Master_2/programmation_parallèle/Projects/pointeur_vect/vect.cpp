@@ -77,12 +77,12 @@ vect3::vect3(double d) : p_vec(buf) { buf[0] = buf[1] = buf[2] = d; }
 vect3::vect3(double* p) : p_vec(p) {}
 
 vect3::vect3(const vect3& v) {
-    if (v.p_vec == v.buf) {                 // v possède ses données : copie profonde
+    if (v.p_vec == v.buf){                 // v possède ses données : copie profonde
         for (int i = 0; i < 3; i++) buf[i] = v.buf[i];
         p_vec = buf;
-    } else {
-        p_vec = v.p_vec;                    // v est une vue : on reste une vue
     }
+    else 
+        p_vec = v.p_vec;                    // v est une vue : on reste une vue
 }
 
 vect3& vect3::operator=(const vect3& v) {
@@ -109,8 +109,8 @@ double vect3::norm() const  { return std::sqrt(norm2()); }
 
 vect3 vect3::operator^(const vect3& v) const {
     vect3 r;
-    r[0] = (*this)[1]*v[2] - (*this)[2]*v[1];
-    r[1] = (*this)[2]*v[0] - (*this)[0]*v[2];
-    r[2] = (*this)[0]*v[1] - (*this)[1]*v[1];
+    r[0] = p_vec[1]*v.p_vec[2] - p_vec[2]*v.p_vec[1];
+    r[1] = p_vec[2]*v.p_vec[0] - p_vec[0]*v.p_vec[2];
+    r[2] = p_vec[0]*v.p_vec[1] - p_vec[1]*v.p_vec[0];
     return r;
 }

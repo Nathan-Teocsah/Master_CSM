@@ -6,6 +6,8 @@
 #include <fstream>
 #include <iomanip>
 #include <string>
+#include <sys/ioctl.h>
+#include <unistd.h>
 #include "cloud.h"
 using namespace std;
 
@@ -18,11 +20,11 @@ cloud_particle::cloud_particle():cloud(vector<particule>(1)),
                                 energie_potentielle(vect(0)),
                                 force_computed(vector<vector<bool>>(0)){};
 
-cloud_particle::cloud_particle(const int N, const double dt, const double R, const double M_total):
+cloud_particle::cloud_particle(int N, const double dt, const double epsilon, const double R, const double M_total):
                                             ens_particule(vector<double>(10*N,0)),
                                             cloud(vector<particule>(N)),
                                             force(vector<vector<vect3>>(N)),
-                                            time(0),R(R),M_total(M_total),dt(dt),
+                                            time(0),R(R),M_total(M_total),dt(dt),epsilon(epsilon),
                                             energie_cinetique(vect(1,0.0)),
                                             energie_potentielle(vect(0)),
                                             force_computed(vector<vector<bool>>(N)){
@@ -30,7 +32,6 @@ cloud_particle::cloud_particle(const int N, const double dt, const double R, con
         force[i] = vector<vect3>(i+1,vect3(0.0));
         force_computed[i] = vector<bool>(i+1,false);
     }
-
     // Générateur aléatoire
     random_device rd;
     mt19937_64 gen(rd());
@@ -133,6 +134,21 @@ void cloud_particle::reset_force(){
         force_computed[i][j] = false;
 };
 
+void cloud_particle::invariant_vector(){
+    int N = size();
+    vect3 mov_quant, cinetic_mom;
+    for (int i=0; i< N; i++){
+        mov_quant += cloud[i].m()*cloud[i].v();
+        cinetic_mom += cloud[i].m()*(cloud[i].r()^cloud[i].v());
+    }
+
+    if (cinetic_moment.size()==0){
+        cinetic_mom0 = cinetic_mom;
+        mov_quant0 = mov_quant;
+    }
+    cinetic_moment.push_back((cinetic_mom-cinetic_mom0).norm());
+    movement_quantity.push_back((mov_quant-mov_quant0).norm());
+}
 
 void cloud_particle::update(){
     int N = cloud.size();
@@ -144,15 +160,16 @@ void cloud_particle::update(){
         v12[i] = cloud[i].v() + 0.5*dt*cloud[i].a();
         cloud[i].r() += dt*v12[i];
     }
-    (*this).reset_force();
-    (*this).Compute_acceleration();
+    reset_force();
+    Compute_acceleration();
     for (int i=0;i<N;i++)
         cloud[i].v() = v12[i] + 0.5*dt*cloud[i].a();
 
-    (*this).Compute_cinetic();
-    (*this).Compute_potentiel();
+    Compute_cinetic();
+    Compute_potentiel();
+    invariant_vector();
     time += dt;
-    RayonRMS.push_back((*this).rayon_rms());
+    RayonRMS.push_back(rayon_rms());
 }; 
 
 double cloud_particle::rayon_rms(){
@@ -211,55 +228,83 @@ int cloud_particle::size(){return cloud.size();};
 
 double cloud_particle::t(){return time;};
 
+void taille_terminal(int& lignes, int& colonnes) {
+    struct winsize w;
+    ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
+
+    lignes = w.ws_row;
+    colonnes = w.ws_col;
+}
 void cloud_particle::affiche_terminal() {
-    double step =0.05;
     double xmin = -1;
     double xmax = 1;
     double ymin = -1;
-    double ymax = 1;
-    int nx = (xmax-xmin)/step;
-    int ny = (ymax-ymin)/step;
-    vector<vector<bool>> graph(nx,vector<bool>(ny,false));
-    vector<vector<bool>> graphz(nx,vector<bool>(ny,false));
+    double ymax = 1;    
 
-    int n = cloud.size();
-    for (int i=0;i<n;i++){
-        if (cloud[i].x() >= xmin && cloud[i].x() <= xmax && cloud[i].y() >= ymin && cloud[i].y() <= ymax){
-            int I = (cloud[i].x()-xmin)/step;
-            int J = (cloud[i].y()-ymin)/step;
-            graph[I][J] = true;
+    int lignes, colonnes;
+    taille_terminal(lignes, colonnes);
+
+    // On réserve de la place pour les bordures
+    int ny = lignes - 5;
+
+    // Deux projections côte à côte
+    int nx = (colonnes - 6) / 4;
+
+    double stepx = (xmax - xmin) / nx;
+    double stepy = (ymax - ymin) / ny;
+
+    vector<unsigned char> graph(2*nx*ny, 0);
+
+    int n = size();
+
+    for (int i = 0; i < n; i++) {
+
+        // Projection dans le plan (xy)
+        if (cloud[i].x() >= xmin && cloud[i].x() <= xmax &&
+            cloud[i].y() >= ymin && cloud[i].y() <= ymax) {
+
+            int I = min(nx-1, int((cloud[i].x()-xmin)/stepx));
+            int J = min(ny-1, int((cloud[i].y()-ymin)/stepy));
+
+            graph[I+nx*J] = 1;
         }
-        if (cloud[i].x() >= xmin && cloud[i].x() <= xmax && cloud[i].z() >= ymin && cloud[i].z() <= ymax){
-            int I = (cloud[i].x()-xmin)/step;
-            int J = (cloud[i].z()-ymin)/step;
-            graphz[I][J] = true;
+
+        // Projection dans le plan (xz)
+        if (cloud[i].x() >= xmin && cloud[i].x() <= xmax &&
+            cloud[i].z() >= ymin && cloud[i].z() <= ymax) {
+
+            int I = min(nx-1, int((cloud[i].x()-xmin)/stepx));
+            int J = min(ny-1, int((cloud[i].z()-ymin)/stepy));
+
+            graph[nx*ny+I+nx*J] = 1;
         }
     }
-    
-    cout << "Projection dans le plan xy (à gauche) et le plan xz (à droite)" << endl;
-    for (int i=0; i<2*(nx+1);i++)
+
+    // Affichage
+    cout << "Projection dans le plan xy (à gauche) et xz (à droite)" << endl;
+    for (int i = 0; i < 2*(nx+1); i++)
         cout << "--";
     cout << endl;
-    for (int i=0; i<nx;i++){
+    for (int j = 0; j < ny; j++) {
         cout << "|";
-        for (int j=0; j<ny;j++){
-            if (graph[i][j])
-                cout << "-X" ;
+        for (int i = 0; i < nx; i++) {
+            if (graph[i+nx*j])
+                cout << "-X";
             else
                 cout << "  ";
         }
         cout << "||";
-        for (int j=0; j<ny;j++){
-            if (graphz[i][j])
-                cout << "-X" ;
+        for (int i = 0; i < nx; i++) {
+            if (graph[nx*ny+i+nx*j])
+                cout << "-X";
             else
                 cout << "  ";
         }
-        cout << "|" <<endl;
+        cout << "|" << endl;
     }
-    for (int i=0; i<2*(nx+1);i++)
+    for (int i = 0; i < 2*(nx+1); i++)
         cout << "--";
-    cout<<endl;
+    cout << endl;
 };
 
 void cloud_particle::save(){
@@ -267,4 +312,5 @@ void cloud_particle::save(){
     save(energie_potentielle, "Energie potentielle");
     save(energie_potentielle+energie_cinetique, "Energie totale");
     save(RayonRMS, "Rayon RMS");
+    save(movement_quantity, "Quantite de mouvement");
 };
