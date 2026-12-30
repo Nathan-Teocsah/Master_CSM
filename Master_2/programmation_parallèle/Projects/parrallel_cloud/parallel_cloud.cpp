@@ -8,23 +8,31 @@
 #include <string>
 #include <sys/ioctl.h>
 #include <unistd.h>
+#include <limits>    
 #include "mpi.h"
 #include "parallel_cloud.h"
 using namespace std;
-
 
 /*======== CLOUD ==========*/
 
 // ------------ INITIALISATION --------------------
 
-cloud_particle::cloud_particle(int N, const double dt, const double epsilon, const double R, const double M_total):
+
+
+cloud_particle::cloud_particle(int N, const double dt, const double epsilon, const int send_rang, const double R, const double M_total):
                                             time(0),R(R),M_total(M_total),dt(dt),
-                                            epsilon(epsilon),
+                                            epsilon(epsilon),send_rang(send_rang),
                                             energie_cinetique(vect(1,0.0)),
                                             energie_potentielle(vect(0)){
-    const int N_total = N;
-    MPI_Comm_size(MPI_COMM_WORLD, &P);
+    N_total = N;
     MPI_Comm_rank(MPI_COMM_WORLD, &rang_mpi);
+    if (send_rang==-1){
+        MPI_Comm_size(MPI_COMM_WORLD, &P);
+    }
+    else if (rang_mpi < send_rang)
+        P = send_rang;
+    else
+        return;
     recv_mpi = (rang_mpi - 1 + P) % P;
     send_mpi = (rang_mpi + 1) % P;
     num_tampon = rang_mpi;
@@ -42,6 +50,13 @@ cloud_particle::cloud_particle(int N, const double dt, const double epsilon, con
     v12.resize(N_local);
     cloud_tampon.resize(N_max);
     donnees_tampon.resize(4 * N_max, 0.0); // contient les positions et la masse (utile pour accélération, potentielle)
+
+    // CORRECTION (segfault rang 1) : initialiser TOUTES les vues du tampon,
+    // y compris celles entre N_local et N_max, sinon cloud_tampon[i] garde
+    // un pointeur interne non initialisé (NULL) qui est déréférencé quand
+    // on reçoit un tampon de taille N_max dans l'algorithme en anneau.
+    for (int i = 0; i < N_max; i++)
+        cloud_tampon[i].init(donnees_tampon.data() + 4*i, true);
 
     // Masse identique pour toutes les particules
     double masse = M_total / N_total;
@@ -70,17 +85,123 @@ cloud_particle::cloud_particle(int N, const double dt, const double epsilon, con
         double* debut = ens_particule.data() + 10*i;
         copy(debut, debut + 3, donnees_tampon.data() + 4*i);// ajout des coordonnées
         donnees_tampon[4*i+3] = *(debut+9); // ajout de la masse
-        // synchronisation avec cloud_particule
-        cloud_tampon[i].init(donnees_tampon.data()+4*i, true);
     }
-    for (int i=N_local; i<N_max;i++)
-        cloud_tampon[i].init(donnees_tampon.data()+4*i, true);
     
     // on initialise l'énergie potentielle
     cpot = 0;
     Algorithme_Anneau({&cloud_particle::Compute_tampon_acceleration,&cloud_particle::Compute_tampon_potentiel});
     // on enregistre l'énergie potentielle    
     energie_potentielle.push_back(cpot);
+};
+
+void cloud_particle::send_cloud(){
+    if (rang_mpi >= send_rang)
+        return;
+    if (rang_mpi==0)
+        MPI_Send(&N_total, 1, MPI_INT, send_rang, 0, MPI_COMM_WORLD);
+    int N = size();
+    MPI_Send(&N, 1, MPI_INT, send_rang, 1, MPI_COMM_WORLD);
+    MPI_Send(ens_particule.data(), ens_particule.size(), MPI_DOUBLE, send_rang, 2, MPI_COMM_WORLD);
+};
+
+void cloud_particle::recv_cloud(){
+    if (rang_mpi != send_rang)
+        return;
+    MPI_Recv(&N_total, 1, MPI_INT, 0, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+    MPI_Comm_rank(MPI_COMM_WORLD, &rang_mpi);
+    recv_mpi = rang_mpi;
+    send_mpi = rang_mpi;
+    num_tampon = rang_mpi;
+
+    taille_tampon = N_total;
+
+    // Dimensionnement réel des vecteurs
+    ens_particule.resize(10 * N_total, 0.0);
+    cloud.resize(N_total);
+    v12.resize(N_total);
+    cloud_tampon.resize(N_total);
+
+    // Masse identique pour toutes les particules
+    double masse = M_total / N_total;
+    epsilon_carre = epsilon * epsilon;
+
+    for (int i = 0; i < N_total; i++) {
+        cloud[i].init(ens_particule.data()+10*i);
+        cloud_tampon[i].init(ens_particule.data()+10*i, true);
+        cloud[i].m() = masse;
+    }
+    int taille=0;
+    for (int rank=0;rank<rang_mpi;rank++){
+        int taille_prov;
+        MPI_Recv(&taille_prov, 1, MPI_INT, rank, 1, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        // CORRECTION (débordement mémoire) : ne recevoir que 10*taille_prov doubles,
+        // et non ens_particule.size(), sinon on écrit au-delà de la fin du vecteur
+        // dès la deuxième réception.
+        MPI_Recv(ens_particule.data()+taille, 10*taille_prov, MPI_DOUBLE, rank, 2, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        taille += 10*taille_prov;
+    }
+    
+    // on initialise l'énergie potentielle
+    cpot = 0;
+    Algorithme_Anneau({&cloud_particle::Compute_tampon_acceleration,&cloud_particle::Compute_tampon_potentiel});
+    // on enregistre l'énergie potentielle    
+    energie_potentielle.push_back(cpot);
+};
+
+
+void cloud_particle::send_r(){
+    if (rang_mpi != send_rang)
+        return;
+    int N_cum=0;
+    for (int rank=0;rank<send_rang;rank++){
+        int N_local = N_total / send_rang + (rank < N_total % send_rang ? 1 : 0);
+        MPI_Send(ens_particule.data()+N_cum, 10*N_local, MPI_DOUBLE, rank, 3, MPI_COMM_WORLD);
+        N_cum += 10*N_local;
+    }
+};
+
+
+void cloud_particle::recv_r(){
+    if (rang_mpi == send_rang)
+        return;
+    int N_local = size();
+    // CORRECTION (corruption du tas / assertion malloc) : le tampon doit avoir
+    // la même taille que le message reçu, soit 10*N_local doubles (état complet
+    // d'une particule), et les vues pos[i] doivent pointer avec le même pas
+    // (10) que ens_particule, comme pour cloud[i]. Avant, temp ne contenait que
+    // N_local doubles et les vues pos[i].init(temp.data()+3*i) écrivaient/lisaient
+    // au-delà de la fin du vecteur.
+    vector<double> temp(10*N_local, 0.0);
+    vector<particule> pos(N_local);
+    for (int i=0;i<N_local;i++)
+        pos[i].init(temp.data()+10*i);
+    MPI_Recv(temp.data(), 10*N_local, MPI_DOUBLE, send_rang, 3, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+    // CORRECTION (division par zéro) : une particule exactement à l'origine
+    // donnerait une erreur relative NaN, qui se propagerait dans la réduction.
+    double err=0.0;
+    for (int i=0;i<N_local;i++){
+        double norme = cloud[i].r().norm();
+        double err_temp = (norme>0.0)
+            ? (pos[i].r()-cloud[i].r()).norm()/norme
+            : (pos[i].r()-cloud[i].r()).norm();
+        if (err_temp>err)
+            err = err_temp;
+    }
+    // CORRECTION (interblocage) : MPI_Reduce sur MPI_COMM_WORLD exige que TOUS
+    // les rangs y participent, or le rang send_rang sort de la fonction avant.
+    // Le rang 0 (racine) attendait indéfiniment sa contribution. Remplacement
+    // par un échange point-à-point limité aux rangs 0 .. send_rang-1.
+    if (rang_mpi==0){
+        double e;
+        for (int r=1;r<send_rang;r++){
+            MPI_Recv(&e, 1, MPI_DOUBLE, r, 7, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+            if (e>err)
+                err = e;
+        }
+        err_R.push_back(err);
+    }
+    else
+        MPI_Send(&err, 1, MPI_DOUBLE, 0, 7, MPI_COMM_WORLD);
 };
 
 
@@ -158,7 +279,7 @@ void cloud_particle::invariant_vector(){
     int N = size();
     vect3 mov_quant, cinetic_mom;
     vect3 loc_mov_quant, loc_cinetic_mom;
-    for (int i=0; i< N; i++){
+    for (int i = 0; i< N; i++){
         loc_mov_quant += cloud[i].m()*cloud[i].v();
         loc_cinetic_mom += cloud[i].m()*(cloud[i].r()^cloud[i].v());
     }
@@ -187,6 +308,9 @@ void cloud_particle::invariant_vector(){
 void cloud_particle::Algorithme_Anneau(vector<void (cloud_particle::*)()> Operateurs){
     for (auto operateur : Operateurs)
         (this->*operateur)();
+    // on ne fait rien de plus s'il n'y a qu'un processus
+    if (send_mpi==recv_mpi)
+        return;
     // Algorithme en anneau
     int n_max = donnees_tampon.size();
     for (int k=0; k<P-1;k++){
@@ -209,25 +333,7 @@ void cloud_particle::Algorithme_Anneau(vector<void (cloud_particle::*)()> Operat
         for (auto operateur : Operateurs)
             (this->*operateur)();
     }
-    // A ce niveau là donnees_tampon initialisé par rang_mpi est juste avant dans recv_mpi, 
-    
-    // on remet tout le monde en face pour une mise à jour des tampons :
-    //D'abord on récupère les infos
-    /*
-    MPI_Sendrecv_replace(donnees_tampon.data(), n_max, MPI_DOUBLE,
-                        send_mpi, 0,
-                        recv_mpi, 0,
-                        MPI_COMM_WORLD, MPI_STATUS_IGNORE
-                        );
-    //Ensuite on récupère la taille du vecteur et le numéro du tampon
-    int info[2] = {taille_tampon, num_tampon};
-    MPI_Sendrecv_replace(info, 2, MPI_INT,
-                        send_mpi, 0,
-                        recv_mpi, 0,
-                        MPI_COMM_WORLD, MPI_STATUS_IGNORE
-                        );
-    taille_tampon = info[0];
-    num_tampon = info[1];*/    
+    // A ce niveau là donnees_tampon initialisé par rang_mpi est juste avant dans recv_mpi
 };
 
 
@@ -300,7 +406,23 @@ void cloud_particle::compute_rayon_rms(){
 double cloud_particle::rayon_rms(){return RayonRMS.back();};
 
 
+//--------------- Comparaison avec un autre nuage de même taille ------------------------------
 
+double cloud_particle::ecart_relatif(cloud_particle& nuage){
+    // CORRECTION : l'original lisait une variable n non initialisée
+    // ("int n = size()>n?n:size();")
+    int n = min(size(), nuage.size());
+    double err = 0.0;
+    for (int i=0;i<n;i++){
+        double norme1 = cloud[i].a().norm();
+        if (norme1 <= 0.0)
+            continue;
+        double err_tmp = (nuage[i].a()-cloud[i].a()).norm()/norme1;
+        if (err<err_tmp)
+            err = err_tmp;
+    }
+    return err;
+}
 
 
 
@@ -311,6 +433,11 @@ double cloud_particle::rayon_rms(){return RayonRMS.back();};
 int cloud_particle::size(){return cloud.size();};
 
 double cloud_particle::t(){return time;};
+
+
+particule& cloud_particle::operator[](int i){
+    return cloud[i];
+};
 
 
 void taille_terminal(int& lignes, int& colonnes) {
@@ -416,8 +543,6 @@ void cloud_particle::affiche_terminal() {
 
 
 
-
-
 //------------------------ ENREGISTREMENT DE DONNEES --------------------------
 
 void cloud_particle::save(const vect& valeurs, const std::string& title){
@@ -432,41 +557,90 @@ void cloud_particle::save(const vect& valeurs, const std::string& title){
     ofstream fichier(new_title);
 
     if (!fichier){
-        cerr << "Impossible de créer donnees.dat" << endl;
+        cerr << "Impossible de créer " << title << endl;
         return;
     }
 
-    for (int i = 0; i < valeurs.size(); i++)
+    for (size_t i = 0; i < valeurs.size(); i++)
         fichier << i << " " << setprecision(17) << valeurs[i] << endl;
     fichier.close();
 };
 
-void cloud_particle::save(){
-    int taille = energie_cinetique.size();
-    vect cinetique_mpi(taille);
-    MPI_Reduce(energie_cinetique.data(),
-                cinetique_mpi.data(),
-                taille,              // Nombre de composantes
-                MPI_DOUBLE,
-                MPI_SUM,
-                0,              // Résultat sur le rang 0
-                MPI_COMM_WORLD);
-    
-    vect potentiel_mpi(taille);
-    MPI_Reduce(energie_potentielle.data(),
-                potentiel_mpi.data(),
-                taille,              // Nombre de composantes
-                MPI_DOUBLE,
-                MPI_SUM,
-                0,              // Résultat sur le rang 0
-                MPI_COMM_WORLD);
-    if (rang_mpi!=0)
+void cloud_particle::save(std::string cas, int i){
+    if (rang_mpi>= send_rang)
         return;
-    save(cinetique_mpi,"Energie cinetique");
-    save(potentiel_mpi, "Energie potentielle");
-    save(cinetique_mpi+potentiel_mpi, "Energie totale");
-    save(RayonRMS, "Rayon RMS");
-    save(cinetic_moment, "Moment cinetique");
-    save(movement_quantity, "Quantite de mouvement");
+    // CORRECTION (interblocage) : les MPI_Reduce sur MPI_COMM_WORLD bloquent
+    // car le rang send_rang ne participe pas (il est déjà sorti). Remplacement
+    // par des échanges point-à-point vers le rang 0.
+    int taille = energie_cinetique.size();
+    vect cinetique_mpi(energie_cinetique);
+    vect potentiel_mpi(energie_potentielle);
+    if (rang_mpi!=0){
+        MPI_Send(energie_cinetique.data(), taille, MPI_DOUBLE, 0, 10, MPI_COMM_WORLD);
+        MPI_Send(energie_potentielle.data(), taille, MPI_DOUBLE, 0, 11, MPI_COMM_WORLD);
+        return;
+    }
+    for (int r=1;r<send_rang;r++){
+        vect cin_r(taille), pot_r(taille);
+        MPI_Recv(cin_r.data(), taille, MPI_DOUBLE, r, 10, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        MPI_Recv(pot_r.data(), taille, MPI_DOUBLE, r, 11, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        cinetique_mpi = cinetique_mpi + cin_r;
+        potentiel_mpi = potentiel_mpi + pot_r;
+    }
+    
+    // CORRECTION (copier-coller) : les titres potentielle/total étaient
+    // identiques à "Energie cinetique"
+    std::string title_cinetique = "Energie cinetique";
+    std::string title_potentiel = "Energie potentielle";
+    std::string title_total = "Energie totale";
+    std::string title_RMS = "Rayon RMS";
+    std::string title_moment = "Moment Cinétique";
+    std::string title_quantity = "Quantite de mouvement";
+    std::string title_err_position = "erreur position";
+    if (i!=-1){
+        title_cinetique += std::to_string(i);
+        title_potentiel += std::to_string(i);
+        title_total += std::to_string(i);
+        title_RMS += std::to_string(i);
+        title_moment += std::to_string(i);
+        title_quantity += std::to_string(i);
+        title_err_position += std::to_string(i);
+    }
+    if (cas=="energie cinetique"){
+        save(cinetique_mpi,title_cinetique);
+        return;
+    }
+    else if (cas=="energie potentielle"){
+        save(potentiel_mpi, title_potentiel);
+        return;
+    }
+    else if (cas=="energie"){
+        save(cinetique_mpi+potentiel_mpi, title_total);
+        return;
+    }
+    else if (cas=="RMS"){
+        save(RayonRMS, title_RMS);
+        return;
+    }
+    else if (cas=="moment cinetique"){
+        save(cinetic_moment, title_moment);
+        return;
+    }
+    else if (cas=="quantite de mouvement"){
+        save(movement_quantity, title_quantity);
+        return;
+    }
+    else if (cas=="erreur position"){
+        save(err_R, title_err_position);
+        return;
+    }
+    save(cinetique_mpi,title_cinetique);
+    save(potentiel_mpi, title_potentiel);
+    save(cinetique_mpi+potentiel_mpi, title_total);
+    save(RayonRMS, title_RMS);
+    save(cinetic_moment, title_moment);
+    save(movement_quantity, title_quantity);
+    if (send_rang==-1)
+        return;
+    save(err_R, title_err_position);
 };
-

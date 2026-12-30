@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.26)  28 DEC 2026 21:47
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.26)  29 DEC 2026 23:36
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1612,7 +1612,7 @@ dvips/lm/lm-mathsy.enc}]
 Package marginnote Info: Using workaround for absolute page number on input lin
 e 104.
 
-Overfull \hbox (11.63634pt too wide) in paragraph at lines 128--130
+Overfull \hbox (11.63634pt too wide) in paragraph at lines 131--133
 \T1/lmr/m/n/12 na-tu-relle deux vec-teurs dy-na-miques. La classe \T1/lmr/bx/n/
 12 vect3 \T1/lmr/m/n/12 était au dé-part hé-rité de \T1/lmr/bx/n/12 ar-ray<doub
 le,3>\T1/lmr/m/n/12 ,
@@ -1620,12 +1620,12 @@ le,3>\T1/lmr/m/n/12 ,
 
 [2]
 LaTeX Font Info:    Trying to load font information for U+bbold on input line 1
-44.
+47.
  (c:/texlive/2026/texmf-dist/tex/latex/bbold/Ubbold.fd)
 <energie.png, id=121, 410.4936pt x 313.17pt>
 File: energie.png Graphic file (type png)
 <use energie.png>
-Package pdftex.def Info: energie.png  used on input line 157.
+Package pdftex.def Info: energie.png  used on input line 160.
 (pdftex.def)             Requested size: 287.34357pt x 219.21748pt.
 
 
@@ -1634,7 +1634,7 @@ LaTeX Warning: `!h' float specifier changed to `!ht'.
 <rayon_rms.png, id=123, 462.528pt x 346.896pt>
 File: rayon_rms.png Graphic file (type png)
 <use rayon_rms.png>
-Package pdftex.def Info: rayon_rms.png  used on input line 170.
+Package pdftex.def Info: rayon_rms.png  used on input line 173.
 (pdftex.def)             Requested size: 277.51894pt x 208.13919pt.
 
 LaTeX Warning: `!h' float specifier changed to `!ht'.
@@ -1642,25 +1642,24 @@ LaTeX Warning: `!h' float specifier changed to `!ht'.
 <moment_cinetique.png, id=124, 410.0118pt x 323.7696pt>
 File: moment_cinetique.png Graphic file (type png)
 <use moment_cinetique.png>
-Package pdftex.def Info: moment_cinetique.png  used on input line 177.
+Package pdftex.def Info: moment_cinetique.png  used on input line 180.
 (pdftex.def)             Requested size: 287.00629pt x 226.63718pt.
+[3]
 
 LaTeX Warning: `!h' float specifier changed to `!ht'.
 
-[3]
 <Quantite_de_mouvement.png, id=131, 400.3758pt x 323.7696pt>
 File: Quantite_de_mouvement.png Graphic file (type png)
 <use Quantite_de_mouvement.png>
-Package pdftex.def Info: Quantite_de_mouvement.png  used on input line 185.
+Package pdftex.def Info: Quantite_de_mouvement.png  used on input line 188.
 (pdftex.def)             Requested size: 280.26114pt x 226.63718pt.
-
 
 LaTeX Warning: `!h' float specifier changed to `!ht'.
 
 <rayon_RMS.png, id=132, 410.0118pt x 316.3017pt>
 File: rayon_RMS.png Graphic file (type png)
 <use rayon_RMS.png>
-Package pdftex.def Info: rayon_RMS.png  used on input line 192.
+Package pdftex.def Info: rayon_RMS.png  used on input line 195.
 (pdftex.def)             Requested size: 287.00629pt x 221.40967pt.
 
 LaTeX Warning: `!h' float specifier changed to `!ht'.
@@ -1668,34 +1667,34 @@ LaTeX Warning: `!h' float specifier changed to `!ht'.
 <rayon_RMS2.png, id=133, 400.3758pt x 313.17pt>
 File: rayon_RMS2.png Graphic file (type png)
 <use rayon_RMS2.png>
-Package pdftex.def Info: rayon_RMS2.png  used on input line 201.
+Package pdftex.def Info: rayon_RMS2.png  used on input line 204.
 (pdftex.def)             Requested size: 200.1874pt x 156.58461pt.
 <energie2.png, id=134, 410.4936pt x 316.5426pt>
 File: energie2.png Graphic file (type png)
 <use energie2.png>
-Package pdftex.def Info: energie2.png  used on input line 205.
+Package pdftex.def Info: energie2.png  used on input line 208.
 (pdftex.def)             Requested size: 205.24629pt x 158.2709pt.
 
-Overfull \hbox (11.77051pt too wide) in paragraph at lines 205--206
+Overfull \hbox (11.77051pt too wide) in paragraph at lines 208--209
 [][] 
  []
 
+[4 <./energie.png> <./rayon_rms.png>]
 
 LaTeX Warning: `!h' float specifier changed to `!ht'.
 
-[4 <./energie.png> <./rayon_rms.png>]
 <rayon_RMS_2p.png, id=144, 410.0118pt x 313.17pt>
 File: rayon_RMS_2p.png Graphic file (type png)
 <use rayon_RMS_2p.png>
-Package pdftex.def Info: rayon_RMS_2p.png  used on input line 216.
+Package pdftex.def Info: rayon_RMS_2p.png  used on input line 219.
 (pdftex.def)             Requested size: 205.00539pt x 156.58461pt.
 <rayon_RMS_3p.png, id=145, 406.8801pt x 313.17pt>
 File: rayon_RMS_3p.png Graphic file (type png)
 <use rayon_RMS_3p.png>
-Package pdftex.def Info: rayon_RMS_3p.png  used on input line 220.
+Package pdftex.def Info: rayon_RMS_3p.png  used on input line 223.
 (pdftex.def)             Requested size: 203.43954pt x 156.58461pt.
 
-Overfull \hbox (9.96376pt too wide) in paragraph at lines 220--221
+Overfull \hbox (9.96376pt too wide) in paragraph at lines 223--224
 [][] 
  []
 
@@ -1705,7 +1704,7 @@ LaTeX Warning: `!h' float specifier changed to `!ht'.
 [5 <./moment_cinetique.png> <./Quantite_de_mouvement.png>] [6 <./rayon_RMS.png>
  <./rayon_RMS2.png> <./energie2.png> <./rayon_RMS_2p.png> <./rayon_RMS_3p.png>]
 [7]
-runsystem(latexminted cleantemp  --timestamp 20261228214706 9B93A196AC81D5582C7
+runsystem(latexminted cleantemp  --timestamp 20261229233657 9B93A196AC81D5582C7
 822FBF85B1B25)...executed safely (allowed).
 
  (./rapport.aux)
@@ -1713,14 +1712,21 @@ runsystem(latexminted cleantemp  --timestamp 20261228214706 9B93A196AC81D5582C7
 LaTeX2e <2026-11-01>
 L3 programming layer <2026-12-08>
  ***********
-Package rerunfilecheck Info: File `rapport.out' has not changed.
-(rerunfilecheck)             Checksum: D20B938650DC84CE672ABBA68CD9AB4A;829.
+
+
+Package rerunfilecheck Warning: File `rapport.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+Package rerunfilecheck Info: Checksums for `rapport.out':
+(rerunfilecheck)             Before: 29707916621E3394C86F83EF2B984E9A;903
+(rerunfilecheck)             After:  03F2958274F098E79B6CA57BB0A02B5A;1285.
  ) 
 Here is how much of TeX's memory you used:
- 53368 strings out of 466867
- 1290806 string characters out of 5405229
+ 53375 strings out of 466867
+ 1290943 string characters out of 5405229
  1980148 words of memory out of 5000000
- 82045 multiletter control sequences out of 15000+600000
+ 82050 multiletter control sequences out of 15000+600000
  708675 words of font info for 105 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  126i,9n,138p,1091b,646s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1735,10 +1741,10 @@ pe1/public/lm/lmr10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/lm/lmr12
 6/texmf-dist/fonts/type1/public/lm/lmr8.pfb><c:/texlive/2026/texmf-dist/fonts/t
 ype1/public/lm/lmsy10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/lm/lms
 y6.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/lm/lmsy8.pfb>
-Output written on rapport.pdf (9 pages, 1025931 bytes).
+Output written on rapport.pdf (9 pages, 1026801 bytes).
 PDF statistics:
- 253 PDF objects out of 1000 (max. 8388607)
- 167 compressed objects within 2 object streams
- 41 named destinations out of 1000 (max. 500000)
+ 256 PDF objects out of 1000 (max. 8388607)
+ 170 compressed objects within 2 object streams
+ 43 named destinations out of 1000 (max. 500000)
  255 words of extra memory for PDF output out of 10000 (max. 10000000)
 

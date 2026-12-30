@@ -106,13 +106,16 @@
 	 L'algorithme en anneau est une stratégie de parallélisation qui permet d'effectuer des calculs relativement à un tampon relativement à un bloc local attribué à un processeur. Les tampons sont des tableaux d'une certaine taille que les processeurs vont s'échanger.
 	 
 	 \textbf{\underline{Exemple :}} Avec 4 processeurs on peut représenter la situations avec le tableau suivant :
-	 \begin{tabular}{l|c|c|c|c}
-	 	& Proc. 1 & Proc. 2 & Proc. 3 & Proc. 4\\
-	 	Étape 1 & Tamp. 1 & Tamp. 2 & Tamp. 3 & Tamp. 4 \\
-	 	Étape 2 & Tamp. 4 & Tamp. 1 & Tamp. 2 & Tamp. 3 \\
-	 	Étape 3 & Tamp. 3 & Tamp. 4 & Tamp. 1 & Tamp. 2 \\
-	 	Étape 4 & Tamp. 2 & Tamp. 3 & Tamp. 4 & Tamp. 1
-	 \end{tabular}
+	\begin{center}
+			 \begin{tabular}{l|c|c|c|c}
+		 	& Proc. 1 & Proc. 2 & Proc. 3 & Proc. 4\\
+		 	\hline
+		 	Étape 1 & Tamp. 1 & Tamp. 2 & Tamp. 3 & Tamp. 4 \\
+		 	Étape 2 & Tamp. 4 & Tamp. 1 & Tamp. 2 & Tamp. 3 \\
+		 	Étape 3 & Tamp. 3 & Tamp. 4 & Tamp. 1 & Tamp. 2 \\
+		 	Étape 4 & Tamp. 2 & Tamp. 3 & Tamp. 4 & Tamp. 1
+		 \end{tabular}
+	\end{center}
 	 
 	 
 	 	 
@@ -147,7 +150,7 @@
 	 
 	 La fonction \textbf{rayon\_RMS} utilise elle aussi l'algorithme en anneau pour calculer le centre de masse. On fait cela car pour pouvoir calculer le rayon moyen quadratique chaque processeurs doit avoir en sa possession le centre de masse du système pour calculer le rayon quadratique moyen (RMS) du nuage.
 	 
-	 \section{Quantités conservés}
+	 \section{Quantités conservés et Rayon RMS}
 	 
 	 \vspace{-.5cm}
 	 
@@ -193,7 +196,7 @@
 		\caption{Evolution du rayon RMS.}
 	\end{figure}
 	
-	Ainsi on peut constater que l'effondrement du nuage s'effectue bien à $t_{\mathrm{final}} \simeq 1.11$. Le "rebond" du nuage après $1.11\,\mathrm{s.}$ peut s'expliquer par le fait que chaque particule possède une grande énergie cinétique et que la force gravitationnelle ne suffit plus à les maintenir en place. On peut ainsi supposer que la vitesse va diminuer et le nuage va se re-contracter. Ce qui n'est pas observé, en augmentant le temps on constate que les particules continues de s'éloigner et que l'énergie cinétique et potentielle se stabilisent au fur et à mesure que les particules s'éloignent et donc que les particule s'éloignent à vitesse constante.
+	Ainsi on peut constater que l'effondrement du nuage s'effectue bien à $t_{\mathrm{ff}} \simeq 1.11$. Le "rebond" du nuage après $1.11\,\mathrm{s.}$ peut s'expliquer par le fait que chaque particule possède une grande énergie cinétique et que la force gravitationnelle ne suffit plus à les maintenir en place. On peut ainsi supposer que la vitesse va diminuer et le nuage va se re-contracter. Ce qui n'est pas observé, en augmentant le temps on constate que les particules continues de s'éloigner et que l'énergie cinétique et potentielle se stabilisent au fur et à mesure que les particules s'éloignent et donc que les particule s'éloignent à vitesse constante.
 	
 	\begin{figure}[h!]
 		\centering
@@ -229,5 +232,16 @@
 	
 	\section{Performance de calculs}
 	
-	Avec 12 coeurs logique (pour 6 coeurs physique) on obtient un temps de calcul de $15.64\,\mathrm{ms.}$ par pas de temps (cela inclue le calcul des vitesses, positions, accélérations, énergie cinétique et potentielle, rayon RMS, moment cinétique et quantité de mouvement) pour 2000 particules et un pas de temps de $\mathrm{dt} = 10^{-3}\,\mathrm{s.}$
+	\subsection{Validation de la version parallèle}
+	
+	Nous allons étudier les accélérations et l'énergie pour un même état initial : $N=1000$ particules et 1000 itérations pour un pas de temps $\dt = 10^{-3}\,\mathrm{s.}$.
+	
+	\textbf{\underline{ENERGIE}}
+	
+	
+	\textbf{\underline{ACCELERATION}}
+	
+	\subsection{Reproductibilité}
+	
+	
 \end{document}
